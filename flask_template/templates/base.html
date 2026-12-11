@@ -18,6 +18,9 @@
                 <span>Dobrich<strong>Alert</strong></span>
             </a>
             <nav class="nav" aria-label="Основно меню">
+                {% if not (g.user and g.user['role'] == 'staff') %}
+                    <a class="nav__report" href="{{ url_for('reports.new') }}">Подай сигнал</a>
+                {% endif %}
                 <a href="{{ url_for('reports.index') }}">Сигнали</a>
                 <a href="{{ url_for('reports.map_view') }}">Карта</a>
                 {% if g.user and g.user['role'] == 'staff' %}
@@ -25,14 +28,15 @@
                 {% elif g.user %}
                     <a href="{{ url_for('reports.mine') }}">Моите</a>
                 {% endif %}
-                {% if g.user %}
-                    <form action="{{ url_for('auth.logout') }}" method="post" class="nav__logout">
-                        <button type="submit" class="link-button" title="Изход за {{ g.user['name'] }}">Изход</button>
-                    </form>
-                {% else %}
-                    <a href="{{ url_for('auth.login') }}" class="nav__cta">Вход</a>
+                {% if not g.user %}
+                    <a href="{{ url_for('auth.login') }}">Вход</a>
                 {% endif %}
             </nav>
+            {% if g.user %}
+                <form action="{{ url_for('auth.logout') }}" method="post" class="nav__logout">
+                    <button type="submit" class="link-button" title="Изход за {{ g.user['name'] }}">Изход</button>
+                </form>
+            {% endif %}
         </div>
     </header>
     <main>

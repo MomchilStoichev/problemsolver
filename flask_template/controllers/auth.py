@@ -36,7 +36,7 @@ def login_required(view):
     def wrapped(**kwargs):
         if g.user is None:
             flash("Влезте в профила си, за да продължите.")
-            return redirect(url_for("auth.login", next=request.path))
+            return redirect(url_for("auth.login", next=request.full_path.rstrip("?")))
         return view(**kwargs)
 
     return wrapped
@@ -88,10 +88,13 @@ def _send_code(user, code):
 def register():
     """Create a new resident account."""
     if request.method == "GET":
-        return render_template("auth/register.html")
+        # After a refused try, show the name and email again (not the password).
+        typed = session.pop("register_form", {})
+        return render_template("auth/register.html", typed=typed)
     name = request.form.get("name", "").strip()
     email = request.form.get("email", "").strip()
     password = request.form.get("password", "")
+    session["register_form"] = {"name": name, "email": email}
     if not name or not EMAIL_PATTERN.match(email):
         flash("Попълнете име и истински имейл адрес.")
         return redirect(url_for("auth.register"))

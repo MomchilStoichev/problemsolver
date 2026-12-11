@@ -13,7 +13,7 @@
             <div class="stat stat--warn"><span class="stat__number">{{ counts['waiting'] }}</span><span class="stat__label">чакат</span></div>
             <div class="stat"><span class="stat__number">{{ counts['accepted'] }}</span><span class="stat__label">приети</span></div>
             <div class="stat stat--good"><span class="stat__number">{{ counts['resolved'] }}</span><span class="stat__label">решени</span></div>
-            <div class="stat"><span class="stat__number">{% if avg_days is not none %}{{ avg_days }}{% else %}–{% endif %}</span><span class="stat__label">дни средно до решаване</span></div>
+            <div class="stat"><span class="stat__number">{% if avg_days is not none %}{{ avg_days|decimal }}{% else %}–{% endif %}</span><span class="stat__label">дни средно до решаване</span></div>
         </div>
 
         <div class="breakdown">

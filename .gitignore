@@ -221,3 +221,6 @@ __marimo__/
 
 # Claude Code local settings (contain your API key)
 .claude/settings.local.json
+
+# Downloaded tools (cloudflared for the phone link)
+tools/

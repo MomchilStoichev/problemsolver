@@ -1,6 +1,6 @@
 import io
 
-from flask_template.models import reports, votes
+from flask_template.models import reports, users, votes
 
 # The smallest valid PNG picture (1x1 pixel).
 PNG = (
@@ -120,7 +120,8 @@ def test_detail_missing_is_404(client):
 
 def test_vote(app, client, resident):
     with app.app_context():
-        reports.create(resident, "water", "А", "1")
+        neighbour = users.create("Съсед", "sased@test.bg", "secret123")
+        reports.create(neighbour, "water", "А", "1")
     client.post("/reports/1/vote")
     client.post("/reports/1/vote")
     with app.app_context():
@@ -158,3 +159,77 @@ def test_points_json(app, client, resident):
     points = client.get("/reports/points.json").get_json()
     assert points[0]["category"] == "water"
     assert points[0]["lat"] == 43.57
+
+
+# QA ISSUE-001: the author could vote "И мен ме засяга" for their own report.
+def test_author_cannot_vote_for_own_report(app, client, resident):
+    with app.app_context():
+        reports.create(resident, "water", "А", "бл. 21")
+    assert "И мен ме засяга" not in client.get("/reports/1").get_data(as_text=True)
+    client.post("/reports/1/vote")
+    with app.app_context():
+        assert votes.count(1) == 0
+
+
+# QA ISSUE-003: a guest who taps a quick button lost the chosen problem at login.
+def test_guest_keeps_chosen_problem_through_login(client):
+    response = client.get("/reports/new?category=power")
+    assert "next=/reports/new?category%3Dpower" in response.headers["Location"]
+
+
+# The address is optional when the point is on the map ("Къде съм").
+def test_create_report_with_point_and_no_address(app, client, resident):
+    response = client.post("/reports/new", data=form(address=""))
+    assert response.headers["Location"] == "/reports/1"
+    with app.app_context():
+        assert reports.get_by_id(1)["address"] == "Точка на картата"
+
+
+def test_create_report_needs_address_or_point(app, client, resident):
+    client.post("/reports/new", data=form(address="", lat="", lng=""))
+    with app.app_context():
+        assert reports.get_all() == []
+
+
+def add_grouping_data(app, author):
+    """A waiting report in Център, a resolved one in Дружба, one without a district."""
+    with app.app_context():
+        reports.create(author, "water", "А", "бл. 1", "Център")
+        resolved = reports.create(author, "trash", "Б", "бл. 2", "Дружба")
+        reports.update_status(resolved, "resolved")
+        reports.create(author, "grass", "В", "бл. 3")
+
+
+def test_list_is_grouped_by_status(app, client, resident):
+    add_grouping_data(app, resident)
+    text = client.get("/reports/").get_data(as_text=True)
+    assert text.index("Чакат (2)") < text.index("Решени (1)")
+    assert "Приети (" not in text  # empty groups are not shown
+
+
+def test_list_grouped_by_neighborhood(app, client, resident):
+    add_grouping_data(app, resident)
+    text = client.get("/reports/?group=neighborhood").get_data(as_text=True)
+    assert text.index("Център (1)") < text.index("Дружба (1)")
+    assert text.index("Дружба (1)") < text.index("Без квартал (1)")
+
+
+def test_groups_keep_filters(app, client, resident):
+    add_grouping_data(app, resident)
+    text = client.get("/reports/?group=neighborhood&status=resolved").get_data(
+        as_text=True
+    )
+    assert "Дружба (1)" in text
+    assert "Център (" not in text
+
+
+# New problem type: fallen branches.
+def test_fallen_branch_is_an_urgent_report_for_the_municipality(app, client, resident):
+    assert "Паднал клон / дърво" in client.get("/reports/new?kind=urgent").get_data(
+        as_text=True
+    )
+    client.post("/reports/new", data=form(category="branch"))
+    with app.app_context():
+        report = reports.get_by_id(1)
+    assert report["kind"] == "urgent"
+    assert report["service"] == "obshtina"

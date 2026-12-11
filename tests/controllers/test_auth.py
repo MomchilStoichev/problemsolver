@@ -122,3 +122,29 @@ def test_staff_login_goes_to_staff_page(app, client):
         users.create_staff("Галя", "vik@test.bg", PASSWORD, "vik")
     response = login(client, "vik@test.bg")
     assert response.headers["Location"] == "/staff/"
+
+
+# QA ISSUE-003: after login the guest returns to the form they asked for.
+def test_login_returns_to_next_with_query(app, client):
+    with app.app_context():
+        users.create("Мария", "maria@test.bg", PASSWORD)
+    response = client.post(
+        "/auth/login",
+        data={
+            "email": "maria@test.bg",
+            "password": PASSWORD,
+            "next": "/reports/new?category=power",
+        },
+    )
+    assert response.headers["Location"] == "/reports/new?category=power"
+
+
+# Live test: after a refused registration the name and email were wiped.
+def test_register_keeps_name_and_email_after_error(client):
+    client.post(
+        "/auth/register",
+        data={"name": "Мария", "email": "maria@test.bg", "password": "123"},
+    )
+    text = client.get("/auth/register").get_data(as_text=True)
+    assert 'value="Мария"' in text
+    assert 'value="maria@test.bg"' in text

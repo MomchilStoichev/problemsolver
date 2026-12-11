@@ -82,3 +82,37 @@ def test_resolved_filter(app, client):
     assert "бл. 21" not in client.get("/staff/").get_data(as_text=True)
     text = client.get("/staff/?status=resolved").get_data(as_text=True)
     assert "бл. 21" in text
+
+
+# QA ISSUE-004: average days showed "9.1" instead of the Bulgarian "9,1".
+def test_average_days_use_decimal_comma(app, client):
+    add_reports(app)
+    make_staff(app, client, "vik")
+    client.post("/staff/reports/1/status", data={"status": "resolved"})
+    text = client.get("/staff/").get_data(as_text=True)
+    assert "0,0</span>" in text
+
+
+# Live test: ERP staff saw the status form on a ВиК report (the save was refused).
+def test_status_form_only_for_own_service(app, client):
+    add_reports(app)
+    make_staff(app, client, "erp")
+    assert "Бележка към гражданина" not in client.get("/reports/1").get_data(
+        as_text=True
+    )
+
+
+def test_status_form_for_own_service(app, client):
+    add_reports(app)
+    make_staff(app, client, "vik")
+    assert "Бележка към гражданина" in client.get("/reports/1").get_data(as_text=True)
+
+
+# Live test: staff could press "И мен ме засяга" and push reports up.
+def test_staff_cannot_vote(app, client):
+    add_reports(app)
+    make_staff(app, client, "obshtina")
+    assert "И мен ме засяга" not in client.get("/reports/1").get_data(as_text=True)
+    client.post("/reports/1/vote")
+    with app.app_context():
+        assert reports.get_by_id(1)["votes"] == 0

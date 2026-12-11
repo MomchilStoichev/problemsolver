@@ -49,3 +49,17 @@ if (input && preview) {
     }
   });
 }
+
+// Urgent form: the red "Обади се" button follows the chosen problem's service.
+const callLink = document.querySelector("[data-call-link]");
+if (callLink) {
+  const callNumber = callLink.querySelector("[data-call-number]");
+  const callService = document.querySelector("[data-call-service]");
+  for (const radio of document.querySelectorAll('input[name="category"]')) {
+    radio.addEventListener("change", () => {
+      callLink.href = `tel:${radio.dataset.phoneTel}`;
+      callNumber.textContent = radio.dataset.phone;
+      callService.textContent = radio.dataset.service;
+    });
+  }
+}

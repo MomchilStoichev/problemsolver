@@ -53,16 +53,26 @@
                     <option value="votes" {% if order == 'votes' %}selected{% endif %}>Засягат най-много</option>
                 </select>
             </label>
+            <label>
+                <span>Групирай</span>
+                <select name="group">
+                    <option value="status" {% if group == 'status' %}selected{% endif %}>По статус</option>
+                    <option value="neighborhood" {% if group == 'neighborhood' %}selected{% endif %}>По квартал</option>
+                </select>
+            </label>
             <button type="submit" class="button button--small" data-hide-with-js>Покажи</button>
         </form>
 
         <p class="count">{{ reports|length }} {% if reports|length == 1 %}сигнал{% else %}сигнала{% endif %}</p>
-        {% if reports %}
-            <ul class="card-list">
-                {% for report in reports %}{% include 'reports/_card.html' %}{% endfor %}
-            </ul>
+        {% for title, rows in groups %}
+            <section class="group">
+                <h2 class="group__title">{{ title }} ({{ rows|length }})</h2>
+                <ul class="card-list">
+                    {% for report in rows %}{% include 'reports/_card.html' %}{% endfor %}
+                </ul>
+            </section>
         {% else %}
             <p class="empty">Няма сигнали с тези филтри.</p>
-        {% endif %}
+        {% endfor %}
     </section>
 {% endblock %}

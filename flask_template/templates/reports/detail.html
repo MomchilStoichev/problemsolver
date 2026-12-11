@@ -15,6 +15,12 @@
         <h1>{{ CATEGORIES[report['category']]['label'] }}</h1>
         <p class="detail__place">{{ report['address'] }}{% if report['neighborhood'] %} · кв. {{ report['neighborhood'] }}{% endif %}</p>
 
+        {% if report['kind'] == 'urgent' and report['status'] != 'resolved' %}
+            <p class="detail__call">
+                <a class="button button--danger" href="tel:{{ PHONES[report['service']]['tel'] }}">Обади се на {{ SERVICES[report['service']] }} <span class="nowrap">· {{ PHONES[report['service']]['display'] }}</span></a>
+            </p>
+        {% endif %}
+
         {% if report['photo'] %}
             <img class="detail__photo" src="{{ url_for('reports.photo', name=report['photo']) }}" alt="Снимка към сигнал №{{ report['id'] }}">
         {% endif %}
@@ -45,7 +51,10 @@
 
         <div class="detail__vote">
             <p><strong>{{ report['votes'] }}</strong> {% if report['votes'] == 1 %}човек казва{% else %}души казват{% endif %}, че ги засяга.</p>
-            {% if voted %}
+            {% if own %}
+                <p class="hint">Това е ваш сигнал.</p>
+            {% elif staff %}
+            {% elif voted %}
                 <p class="hint">Вече сте отбелязали, че и вас ви засяга.</p>
             {% elif report['status'] != 'resolved' %}
                 <form action="{{ url_for('reports.vote', report_id=report['id']) }}" method="post">
@@ -54,7 +63,7 @@
             {% endif %}
         </div>
 
-        {% if g.user and g.user['role'] == 'staff' %}
+        {% if can_manage %}
             <form class="form staff-form" action="{{ url_for('staff.set_status', report_id=report['id']) }}" method="post">
                 <input type="hidden" name="back" value="{{ url_for('reports.detail', report_id=report['id']) }}">
                 <label for="status">Статус</label>

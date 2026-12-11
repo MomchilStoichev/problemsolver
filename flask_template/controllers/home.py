@@ -30,6 +30,7 @@ def inject_catalog():
         "SERVICES": catalog.SERVICES,
         "STATUSES": catalog.STATUSES,
         "KINDS": catalog.KINDS,
+        "PHONES": catalog.PHONES,
     }
 
 
@@ -43,6 +44,12 @@ def bgdate(value):
     # The database keeps times in UTC; show them in this computer's time zone.
     value = value.replace(tzinfo=UTC).astimezone()
     return f"{value.day} {MONTHS[value.month - 1]} {value.year}, {value:%H:%M}"
+
+
+@bp.app_template_filter("decimal")
+def decimal(value):
+    """Show a number with one decimal and a Bulgarian comma: 9,1."""
+    return f"{value:.1f}".replace(".", ",")
 
 
 @bp.app_template_filter("days")

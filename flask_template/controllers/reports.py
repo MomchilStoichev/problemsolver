@@ -43,16 +43,39 @@ def _list_filters():
     }
 
 
+GROUP_TITLES = {"waiting": "Чакат", "accepted": "Приети", "resolved": "Решени"}
+
+
+def _group(rows, by):
+    """Split reports into [(title, rows)], in a fixed order, without empty groups."""
+    if by == "neighborhood":
+        keys = [*catalog.NEIGHBORHOODS, None]
+        titles = {name: name for name in catalog.NEIGHBORHOODS} | {None: "Без квартал"}
+    else:
+        keys = list(GROUP_TITLES)
+        titles = GROUP_TITLES
+    groups = []
+    for key in keys:
+        members = [row for row in rows if row[by] == key]
+        if members:
+            groups.append((titles[key], members))
+    return groups
+
+
 @bp.route("/")
 def index():
-    """All reports, with filters by kind, type, status and neighbourhood."""
+    """All reports, with filters, grouped by status or by neighbourhood."""
     filters = _list_filters()
     order = "votes" if request.args.get("order") == "votes" else "newest"
+    group = "neighborhood" if request.args.get("group") == "neighborhood" else "status"
+    rows = reports.get_all(filters, order=order)
     return render_template(
         "reports/index.html",
-        reports=reports.get_all(filters, order=order),
+        reports=rows,
+        groups=_group(rows, group),
         filters=filters,
         order=order,
+        group=group,
         neighborhoods=catalog.NEIGHBORHOODS,
     )
 
@@ -86,8 +109,13 @@ def create():
     description = form.get("description", "").strip()[:MAX_DESCRIPTION]
     address = form.get("address", "").strip()
     neighborhood = form.get("neighborhood", "")
+    lat = _number(form.get("lat"), *LAT_RANGE)
+    lng = _number(form.get("lng"), *LNG_RANGE)
+    has_point = lat is not None and lng is not None
+    if not address and has_point:
+        address = "Точка на картата"
     if category not in catalog.CATEGORIES or not description or not address:
-        flash("Изберете вид на проблема и попълнете адрес и описание.")
+        flash("Изберете вид на проблема, място (адрес или „Къде съм“) и описание.")
         kind = catalog.CATEGORIES.get(category, {}).get("kind", "urgent")
         return redirect(url_for("reports.new", kind=kind, category=category))
     photo_file = request.files.get("photo")
@@ -100,8 +128,8 @@ def create():
         description,
         address,
         neighborhood if neighborhood in catalog.NEIGHBORHOODS else None,
-        _number(form.get("lat"), *LAT_RANGE),
-        _number(form.get("lng"), *LNG_RANGE),
+        lat,
+        lng,
         photo,
     )
     service = catalog.SERVICES[catalog.CATEGORIES[category]["service"]]
@@ -116,16 +144,32 @@ def detail(report_id):
     if report is None:
         abort(404)
     voted = g.user is not None and votes.has_voted(report_id, g.user["id"])
-    return render_template("reports/detail.html", report=report, voted=voted)
+    own = g.user is not None and report["user_id"] == g.user["id"]
+    staff = g.user is not None and g.user["role"] == "staff"
+    # Staff change the status only of their own service (the municipality: all).
+    can_manage = staff and g.user["service"] in ("obshtina", report["service"])
+    return render_template(
+        "reports/detail.html",
+        report=report,
+        voted=voted,
+        own=own,
+        staff=staff,
+        can_manage=can_manage,
+    )
 
 
 @bp.route("/<int:report_id>/vote", methods=("POST",))
 @login_required
 def vote(report_id):
     """Add a "this affects me too" vote."""
-    if reports.get_by_id(report_id) is None:
+    report = reports.get_by_id(report_id)
+    if report is None:
         abort(404)
-    if votes.add(report_id, g.user["id"]):
+    if report["user_id"] == g.user["id"]:
+        flash("Това е ваш сигнал, затова не може да гласувате за него.")
+    elif g.user["role"] == "staff":
+        flash("Служителите не гласуват за сигнали.")
+    elif votes.add(report_id, g.user["id"]):
         flash("Отбелязахме, че и вас ви засяга.")
     return redirect(url_for("reports.detail", report_id=report_id))
 
