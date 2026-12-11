@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Начало{% endblock %}
+
+{% block content %}
+    <section class="hero">
+        <p class="eyebrow">Добрич · сигнали от гражданите</p>
+        <h1>Видя проблем в града? <span class="accent">Кажи го.</span></h1>
+        <p class="lead">Подай сигнал за минута. Той отива направо при службата, която отговаря, и можеш да следиш какво се случва с него.</p>
+
+        <div class="hero__actions">
+            <a class="big-action big-action--urgent" href="{{ url_for('reports.new', kind='urgent') }}">
+                <strong>Спешен сигнал</strong>
+                <span>Авария: ток, вода, наводнение, заледяване</span>
+            </a>
+            <a class="big-action big-action--inquiry" href="{{ url_for('reports.new', kind='inquiry') }}">
+                <strong>Запитване</strong>
+                <span>Дупки, боклук, неокосена трева</span>
+            </a>
+        </div>
+
+        <ul class="quick" aria-label="Бърз сигнал">
+            {% for key, category in urgent.items() %}
+                <li><a class="chip chip--urgent" href="{{ url_for('reports.new', category=key) }}">{{ category['label'] }}</a></li>
+            {% endfor %}
+            {% for key, category in inquiry.items() %}
+                <li><a class="chip" href="{{ url_for('reports.new', category=key) }}">{{ category['label'] }}</a></li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section class="stats" aria-label="Числа">
+        <div class="stat"><span class="stat__number" data-count="{{ counts['total'] }}">{{ counts['total'] }}</span><span class="stat__label">сигнала общо</span></div>
+        <div class="stat"><span class="stat__number" data-count="{{ counts['waiting'] + counts['accepted'] }}">{{ counts['waiting'] + counts['accepted'] }}</span><span class="stat__label">още не са решени</span></div>
+        <div class="stat stat--good"><span class="stat__number" data-count="{{ counts['resolved'] }}">{{ counts['resolved'] }}</span><span class="stat__label">решени</span></div>
+    </section>
+
+    {% if top %}
+        <section class="section">
+            <div class="section__head">
+                <h2>Засягат най-много хора</h2>
+                <a href="{{ url_for('reports.index', order='votes') }}">Виж всички</a>
+            </div>
+            <ul class="card-list">
+                {% for report in top %}{% include 'reports/_card.html' %}{% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    <section class="section">
+        <div class="section__head">
+            <h2>Последни сигнали</h2>
+            <a href="{{ url_for('reports.map_view') }}">Виж на картата</a>
+        </div>
+        {% if latest %}
+            <ul class="card-list">
+                {% for report in latest %}{% include 'reports/_card.html' %}{% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty">Още няма сигнали. Бъди първият!</p>
+        {% endif %}
+    </section>
+{% endblock %}

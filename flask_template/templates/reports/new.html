@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Нов сигнал{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block content %}
+    <section class="panel">
+        <h1>{% if kind == 'urgent' %}Спешен сигнал{% else %}Запитване{% endif %}</h1>
+
+        <nav class="tabs" aria-label="Вид">
+            <a href="{{ url_for('reports.new', kind='urgent') }}" class="tabs__item{% if kind == 'urgent' %} is-active{% endif %}" {% if kind == 'urgent' %}aria-current="page"{% endif %}>Спешен сигнал</a>
+            <a href="{{ url_for('reports.new', kind='inquiry') }}" class="tabs__item{% if kind == 'inquiry' %} is-active{% endif %}" {% if kind == 'inquiry' %}aria-current="page"{% endif %}>Запитване</a>
+        </nav>
+
+        <form class="form" action="{{ url_for('reports.create') }}" method="post" enctype="multipart/form-data">
+            <fieldset class="choices">
+                <legend>Какъв е проблемът?</legend>
+                {% for key, category in choices.items() %}
+                    <label class="choice">
+                        <input type="radio" name="category" value="{{ key }}" {% if key == selected or (not selected and loop.first) %}checked{% endif %} required>
+                        <span class="choice__body">
+                            <strong>{{ category['label'] }}</strong>
+                            <small>отива до {{ SERVICES[category['service']] }}</small>
+                        </span>
+                    </label>
+                {% endfor %}
+            </fieldset>
+
+            <label for="address">Адрес или ориентир</label>
+            <input type="text" id="address" name="address" placeholder="напр. ул. „Генерал Столетов“ 12" required>
+
+            <label for="neighborhood">Квартал</label>
+            <select id="neighborhood" name="neighborhood">
+                <option value="">— изберете —</option>
+                {% for name in neighborhoods %}
+                    <option value="{{ name }}">{{ name }}</option>
+                {% endfor %}
+            </select>
+
+            <div class="picker js-only">
+                <div class="picker__head">
+                    <span class="label">Точка на картата</span>
+                    <button type="button" class="button button--small" data-action="locate">Моята локация</button>
+                </div>
+                <p class="hint" data-picker-hint>Докоснете картата там, където е проблемът.</p>
+                <div class="map map--picker" data-map-picker data-lat="{{ center[0] }}" data-lng="{{ center[1] }}"></div>
+            </div>
+            <input type="hidden" name="lat" data-field="lat">
+            <input type="hidden" name="lng" data-field="lng">
+
+            <label for="photo">Снимка <span class="hint">(по желание)</span></label>
+            <input type="file" id="photo" name="photo" accept="image/*" data-photo-input>
+            <img class="photo-preview" data-photo-preview alt="Преглед на снимката" hidden>
+
+            <label for="description">Описание</label>
+            <textarea id="description" name="description" rows="4" maxlength="1000" placeholder="Какво се случва и от кога?" required></textarea>
+
+            <button type="submit" class="button button--primary button--wide">Изпрати</button>
+        </form>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="{{ url_for('static', filename='js/map.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/report_form.js') }}" defer></script>
+{% endblock %}

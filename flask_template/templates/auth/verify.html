@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}Потвърждение на имейла{% endblock %}
+
+{% block content %}
+    <section class="panel panel--narrow">
+        <h1>Потвърдете имейла си</h1>
+        <p class="lead">Изпратихме 6-цифрен код на <strong>{{ g.user['email'] }}</strong>. Въведете го тук.</p>
+        <form class="form" action="{{ url_for('auth.verify') }}" method="post">
+            <label for="code">Код</label>
+            <input type="text" id="code" name="code" class="code-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+            <button type="submit" class="button button--primary">Потвърди</button>
+        </form>
+        <form action="{{ url_for('auth.resend') }}" method="post" class="switch">
+            Не получихте код? <button type="submit" class="link-button">Изпрати нов</button>
+        </form>
+    </section>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Всички сигнали{% endblock %}
+
+{% block content %}
+    <section class="section">
+        <div class="section__head">
+            <h1>Всички сигнали</h1>
+            <a href="{{ url_for('reports.map_view') }}">Карта</a>
+        </div>
+
+        <form class="filters" action="{{ url_for('reports.index') }}" method="get" data-auto-submit>
+            <label>
+                <span>Вид</span>
+                <select name="kind">
+                    <option value="">Всички</option>
+                    {% for key, label in KINDS.items() %}
+                        <option value="{{ key }}" {% if filters['kind'] == key %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                <span>Проблем</span>
+                <select name="category">
+                    <option value="">Всички</option>
+                    {% for key, category in CATEGORIES.items() %}
+                        <option value="{{ key }}" {% if filters['category'] == key %}selected{% endif %}>{{ category['label'] }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                <span>Статус</span>
+                <select name="status">
+                    <option value="">Всички</option>
+                    {% for key, label in STATUSES.items() %}
+                        <option value="{{ key }}" {% if filters['status'] == key %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                <span>Квартал</span>
+                <select name="neighborhood">
+                    <option value="">Всички</option>
+                    {% for name in neighborhoods %}
+                        <option value="{{ name }}" {% if filters['neighborhood'] == name %}selected{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                <span>Подреди</span>
+                <select name="order">
+                    <option value="newest" {% if order == 'newest' %}selected{% endif %}>Най-нови</option>
+                    <option value="votes" {% if order == 'votes' %}selected{% endif %}>Засягат най-много</option>
+                </select>
+            </label>
+            <button type="submit" class="button button--small" data-hide-with-js>Покажи</button>
+        </form>
+
+        <p class="count">{{ reports|length }} {% if reports|length == 1 %}сигнал{% else %}сигнала{% endif %}</p>
+        {% if reports %}
+            <ul class="card-list">
+                {% for report in reports %}{% include 'reports/_card.html' %}{% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty">Няма сигнали с тези филтри.</p>
+        {% endif %}
+    </section>
+{% endblock %}

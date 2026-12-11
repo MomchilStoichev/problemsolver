@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Моите сигнали{% endblock %}
+
+{% block content %}
+    <section class="section">
+        <div class="section__head">
+            <h1>Моите сигнали</h1>
+            <a class="button button--small button--primary" href="{{ url_for('reports.new') }}">Нов сигнал</a>
+        </div>
+        {% if not g.user['email_verified'] %}
+            <p class="flash">Потвърдете имейла си, за да подавате сигнали. <a href="{{ url_for('auth.verify') }}">Въведете кода</a></p>
+        {% endif %}
+        {% if reports %}
+            <ul class="card-list">
+                {% for report in reports %}{% include 'reports/_card.html' %}{% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty">Още не сте подали сигнал.</p>
+        {% endif %}
+    </section>
+{% endblock %}

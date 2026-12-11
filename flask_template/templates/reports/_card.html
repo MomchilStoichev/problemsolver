@@ -1,0 +1,17 @@
+{# One report as a card. Needs `report`. #}
+<li class="card report-card report-card--{{ report['kind'] }}">
+    <a class="report-card__link" href="{{ url_for('reports.detail', report_id=report['id']) }}">
+        <div class="report-card__top">
+            <span class="tag tag--{{ report['kind'] }}">{{ KINDS[report['kind']] }}</span>
+            <span class="status status--{{ report['status'] }}">{{ STATUSES[report['status']] }}</span>
+        </div>
+        <h3 class="report-card__title">{{ CATEGORIES[report['category']]['label'] }}</h3>
+        <p class="report-card__place">{{ report['address'] }}{% if report['neighborhood'] %} · {{ report['neighborhood'] }}{% endif %}</p>
+        <p class="report-card__meta">
+            <span>№{{ report['id'] }}</span>
+            <span>{{ SERVICES[report['service']] }}</span>
+            <span>{% if report['status'] == 'resolved' %}решен{% else %}отворен от {{ report['days_open']|days }}{% endif %}</span>
+            <span class="votes" title="Засяга и други хора">+{{ report['votes'] }}</span>
+        </p>
+    </a>
+</li>
