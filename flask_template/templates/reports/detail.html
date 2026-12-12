@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Сигнал №{{ report['id'] }}{% endblock %}
+
+{% block head %}
+    {% if report['lat'] %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">{% endif %}
+{% endblock %}
+
+{% block content %}
+    <article class="panel detail">
+        <p class="detail__tags">
+            <span class="tag tag--{{ report['kind'] }}">{{ KINDS[report['kind']] }}</span>
+            <span class="status status--{{ report['status'] }}">{{ STATUSES[report['status']] }}</span>
+        </p>
+        <h1>{{ CATEGORIES[report['category']]['label'] }}</h1>
+        <p class="detail__place">{{ report['address'] }}{% if report['neighborhood'] %} · кв. {{ report['neighborhood'] }}{% endif %}</p>
+
+        {% if report['status'] == 'rejected' %}
+            <p class="flash">Службата отхвърли този сигнал като неверен. Той не се показва в списъка и на картата.</p>
+        {% endif %}
+
+        {% if report['kind'] == 'urgent' and report['status'] in ('waiting', 'accepted') %}
+            <p class="detail__call">
+                <a class="button button--danger" href="tel:{{ PHONES[report['service']]['tel'] }}">Обади се на {{ SERVICES[report['service']] }} <span class="nowrap">· {{ PHONES[report['service']]['display'] }}</span></a>
+            </p>
+        {% endif %}
+
+        {% if report['photo'] %}
+            <img class="detail__photo" src="{{ url_for('reports.photo', name=report['photo']) }}" alt="Снимка към сигнал №{{ report['id'] }}">
+        {% endif %}
+
+        <p class="detail__text">{{ report['description'] }}</p>
+
+        <ol class="timeline" aria-label="Какво се случва">
+            <li class="timeline__step is-done">
+                <strong>Подаден</strong>
+                <span>{{ report['created_at']|bgdate }} от {{ report['author_name'] }}</span>
+            </li>
+            <li class="timeline__step{% if report['status'] in ('accepted', 'resolved') %} is-done{% endif %}">
+                <strong>Приет от {{ SERVICES[report['service']] }}</strong>
+                {% if report['status'] == 'waiting' %}<span>Чака от {{ report['days_open']|days }}</span>{% endif %}
+            </li>
+            <li class="timeline__step{% if report['status'] == 'resolved' %} is-done{% endif %}">
+                <strong>Решен</strong>
+                {% if report['status'] == 'resolved' %}<span>{{ report['updated_at']|bgdate }}</span>{% endif %}
+            </li>
+        </ol>
+
+        {% if report['staff_note'] %}
+            <blockquote class="note">
+                <p>{{ report['staff_note'] }}</p>
+                <footer>— {{ SERVICES[report['service']] }}</footer>
+            </blockquote>
+        {% endif %}
+
+        <div class="detail__vote">
+            <p><strong>{{ report['votes'] }}</strong> {% if report['votes'] == 1 %}човек казва{% else %}души казват{% endif %}, че ги засяга.</p>
+            {% if own %}
+                <p class="hint">Това е ваш сигнал.</p>
+            {% elif staff %}
+            {% elif voted %}
+                <p class="hint">Вече сте отбелязали, че и вас ви засяга.</p>
+            {% elif report['status'] in ('waiting', 'accepted') %}
+                <form action="{{ url_for('reports.vote', report_id=report['id']) }}" method="post">
+                    <button type="submit" class="button">И мен ме засяга</button>
+                </form>
+            {% endif %}
+        </div>
+
+        {% if can_manage %}
+            <form class="form staff-form" action="{{ url_for('staff.set_status', report_id=report['id']) }}" method="post">
+                <input type="hidden" name="back" value="{{ url_for('reports.detail', report_id=report['id']) }}">
+                <label for="status">Статус</label>
+                <select id="status" name="status">
+                    {% for key, label in STATUSES.items() %}
+                        <option value="{{ key }}" {% if key == report['status'] %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <label for="note">Бележка към гражданина</label>
+                <textarea id="note" name="note" rows="2">{{ report['staff_note'] or '' }}</textarea>
+                <button type="submit" class="button button--primary">Запази</button>
+            </form>
+        {% endif %}
+
+        {% if report['lat'] %}
+            <div class="map map--small" data-map-single data-lat="{{ report['lat'] }}" data-lng="{{ report['lng'] }}" data-kind="{{ report['kind'] }}"></div>
+        {% endif %}
+    </article>
+{% endblock %}
+
+{% block scripts %}
+    {% if report['lat'] %}
+        <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" defer></script>
+        <script src="{{ url_for('static', filename='js/map.js') }}" defer></script>
+    {% endif %}
+{% endblock %}

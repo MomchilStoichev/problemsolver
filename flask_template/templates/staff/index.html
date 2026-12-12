@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}За служители{% endblock %}
+
+{% block body_class %}page-wide{% endblock %}
+
+{% block content %}
+    <section class="section">
+        <p class="eyebrow">{{ service_name }}{% if g.user['service'] == 'obshtina' %} · всички служби{% endif %}</p>
+        <h1>Сигнали за обработка</h1>
+
+        <div class="stats stats--four">
+            <div class="stat stat--warn"><span class="stat__number">{{ counts['waiting'] }}</span><span class="stat__label">чакат</span></div>
+            <div class="stat"><span class="stat__number">{{ counts['accepted'] }}</span><span class="stat__label">приети</span></div>
+            <div class="stat stat--good"><span class="stat__number">{{ counts['resolved'] }}</span><span class="stat__label">решени</span></div>
+            <div class="stat"><span class="stat__number">{% if avg_days is not none %}{{ avg_days|decimal }}{% else %}–{% endif %}</span><span class="stat__label">дни средно до решаване</span></div>
+        </div>
+
+        <div class="breakdown">
+            <div class="card">
+                <h2>Отворени по вид</h2>
+                <ul class="bars">
+                    {% for key, n in by_category %}
+                        <li class="bars__row" style="--share: {{ (n / (by_category|map(attribute=1)|max) * 100)|round(1) }}%"><span>{{ CATEGORIES[key]['label'] }}</span><strong>{{ n }}</strong></li>
+                    {% else %}
+                        <li><span>Няма отворени сигнали</span></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="card">
+                <h2>Отворени по квартал</h2>
+                <ul class="bars">
+                    {% for name, n in by_neighborhood %}
+                        <li class="bars__row" style="--share: {{ (n / (by_neighborhood|map(attribute=1)|max) * 100)|round(1) }}%"><span>{{ name or 'Без квартал' }}</span><strong>{{ n }}</strong></li>
+                    {% else %}
+                        <li><span>Няма отворени сигнали</span></li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <nav class="tabs" aria-label="Статус">
+            {% for key, label in [('open', 'Отворени'), ('waiting', 'Чакат'), ('accepted', 'Приети'), ('resolved', 'Решени'), ('rejected', 'Отхвърлени'), ('all', 'Всички')] %}
+                <a href="{{ url_for('staff.index', status=key) }}" class="tabs__item{% if status == key %} is-active{% endif %}" {% if status == key %}aria-current="page"{% endif %}>{{ label }}</a>
+            {% endfor %}
+        </nav>
+
+        {% if reports %}
+            <ul class="staff-list">
+                {% for report in reports %}
+                    <li class="card staff-item staff-item--{{ report['kind'] }}">
+                        <div class="staff-item__info">
+                            <p class="report-card__top">
+                                <span class="tag tag--{{ report['kind'] }}">{{ KINDS[report['kind']] }}</span>
+                                <span class="status status--{{ report['status'] }}">{{ STATUSES[report['status']] }}</span>
+                            </p>
+                            <h3><a href="{{ url_for('reports.detail', report_id=report['id']) }}">№{{ report['id'] }} · {{ CATEGORIES[report['category']]['label'] }}</a></h3>
+                            <p class="report-card__place">{{ report['address'] }}{% if report['neighborhood'] %} · {{ report['neighborhood'] }}{% endif %}</p>
+                            <p class="staff-item__text">{{ report['description'] }}</p>
+                            <p class="report-card__meta">
+                                <span>{{ report['created_at']|bgdate }}</span>
+                                <span>отворен от {{ report['days_open']|days }}</span>
+                                <span class="votes">+{{ report['votes'] }} засегнати</span>
+                                {% if g.user['service'] == 'obshtina' %}<span>{{ SERVICES[report['service']] }}</span>{% endif %}
+                            </p>
+                        </div>
+                        <form class="staff-item__form" action="{{ url_for('staff.set_status', report_id=report['id']) }}" method="post">
+                            <input type="hidden" name="back" value="{{ url_for('staff.index', status=status) }}">
+                            <label for="status-{{ report['id'] }}">Статус</label>
+                            <select id="status-{{ report['id'] }}" name="status">
+                                {% for key, label in STATUSES.items() %}
+                                    <option value="{{ key }}" {% if key == report['status'] %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <label for="note-{{ report['id'] }}">Бележка</label>
+                            <input type="text" id="note-{{ report['id'] }}" name="note" value="{{ report['staff_note'] or '' }}" placeholder="напр. Екипът е на място">
+                            <button type="submit" class="button button--small button--primary">Запази</button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty">Няма сигнали тук. Браво!</p>
+        {% endif %}
+    </section>
+{% endblock %}

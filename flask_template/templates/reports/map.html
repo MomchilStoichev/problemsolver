@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Карта{% endblock %}
+
+{% block body_class %}page-map{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block content %}
+    <section class="section">
+        <div class="section__head">
+            <h1>Карта на сигналите</h1>
+            <a href="{{ url_for('reports.index') }}">Като списък</a>
+        </div>
+        <div class="map-bar">
+            <ul class="legend" aria-label="Легенда">
+                <li><span class="dot dot--urgent"></span>Спешен</li>
+                <li><span class="dot dot--inquiry"></span>Запитване</li>
+                <li><span class="dot dot--resolved"></span>Решен</li>
+                <li class="js-only-inline"><svg class="legend-person" viewBox="0 0 32 40" aria-hidden="true"><circle cx="16" cy="8.5" r="6.5" /><path d="M5 37c0-10 4.5-16.5 11-16.5S27 27 27 37z" /></svg>Вие</li>
+            </ul>
+            <button type="button" class="button button--small js-only-inline" data-action="where-am-i">Къде съм</button>
+        </div>
+
+        <div class="locate-prompt" data-locate-prompt hidden>
+            <p><strong>Да покажем ли къде сте на картата?</strong></p>
+            <p>Така ще видите сигналите около вас. След „Разреши“ телефонът или браузърът ще ви попита дали DobrichAlert може да ползва местоположението ви (GPS). Не го изпращаме на сървъра: само вашето устройство помни последното ви място, за да ви покаже и когато няма интернет.</p>
+            <div class="locate-prompt__actions">
+                <button type="button" class="button button--small button--primary" data-action="allow-location">Разреши</button>
+                <button type="button" class="button button--small" data-action="dismiss-location">Не сега</button>
+            </div>
+        </div>
+        <p class="locate-status" data-locate-status role="status" hidden></p>
+        <div class="map map--full" data-map-all data-lat="{{ center[0] }}" data-lng="{{ center[1] }}" data-points="{{ url_for('reports.points') }}" data-detail="{{ url_for('reports.detail', report_id=0) }}">
+            <p class="map__fallback" data-map-fallback>Картата се зарежда… Ако не се появи, вижте <a href="{{ url_for('reports.index') }}">списъка със сигнали</a>.</p>
+        </div>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="{{ url_for('static', filename='js/map.js') }}" defer></script>
+{% endblock %}

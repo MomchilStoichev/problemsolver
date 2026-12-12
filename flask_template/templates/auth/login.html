@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}Вход{% endblock %}
+
+{% block content %}
+    <section class="panel panel--narrow">
+        <h1>Вход</h1>
+        <form class="form" action="{{ url_for('auth.login') }}" method="post">
+            <label for="login">Имейл или телефон</label>
+            <input type="text" id="login" name="login" autocomplete="username" placeholder="maria@abv.bg или 0888 123 456" required>
+
+            <label for="password">Парола</label>
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
+
+            <button type="submit" class="button button--primary">Влез</button>
+        </form>
+        <p class="switch">Нямате профил? <a href="{{ url_for('auth.register') }}">Регистрирайте се</a></p>
+    </section>
+{% endblock %}

@@ -113,3 +113,20 @@ Detailed per-folder rules are in `.claude/rules/` and load automatically when yo
 - Never commit `instance/`, `*.sqlite` or `.env` files.
 - Finish a task only when the tests pass and the app starts.
 - Teammates work in parallel, each on their own branch: keep changes and pull requests small, and tell the student to `/save` often and `/sync` before starting work.
+
+## How to write code (Karpathy guidelines)
+
+Adapted from [andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills) (MIT), which turns
+Andrej Karpathy's notes on how coding agents go wrong into four habits. They apply to every change in this repo.
+
+1. **Think before coding.** Say what you are assuming. If a request can mean two things, show both and ask; do not
+   pick one quietly. If there is a simpler way, say so. If something is unclear, stop and ask the student.
+2. **Simplicity first.** Write the least code that solves the request: no extra features, no abstraction for
+   something used once, no settings nobody asked for, no error handling for cases that cannot happen. If it could
+   be half as long, rewrite it.
+3. **Surgical changes.** Change only what the request needs. Do not tidy, reformat or refactor nearby code, and
+   keep the existing style. Remove only what your own change made unused; mention other dead code, do not delete it.
+   Every changed line should trace back to the request.
+4. **Goal-driven execution.** Turn the request into a check you can run: "fix the bug" means "write a test that
+   shows the bug, then make it pass". For bigger tasks, state a short plan with a check for each step, and loop
+   until the checks pass.

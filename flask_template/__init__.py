@@ -9,6 +9,8 @@ def create_app(test_config=None):
     app.config.from_mapping(
         SECRET_KEY="dev",
         DATABASE=os.path.join(app.instance_path, "flask_template.sqlite"),
+        # Photos bigger than this are refused (10 MB).
+        MAX_CONTENT_LENGTH=10 * 1024 * 1024,
     )
 
     if test_config is None:

@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Нов сигнал{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block content %}
+    <section class="panel">
+        <h1>{% if kind == 'urgent' %}Спешен сигнал{% else %}Запитване{% endif %}</h1>
+
+        <nav class="tabs" aria-label="Вид">
+            <a href="{{ url_for('reports.new', kind='urgent') }}" class="tabs__item{% if kind == 'urgent' %} is-active{% endif %}" {% if kind == 'urgent' %}aria-current="page"{% endif %}>Спешен сигнал</a>
+            <a href="{{ url_for('reports.new', kind='inquiry') }}" class="tabs__item{% if kind == 'inquiry' %} is-active{% endif %}" {% if kind == 'inquiry' %}aria-current="page"{% endif %}>Запитване</a>
+        </nav>
+
+        {% if kind == 'urgent' %}
+            {% set current = selected if selected in choices else (choices|list)[0] %}
+            {% set service = choices[current]['service'] %}
+            <div class="call-box">
+                <p><strong>Спешно е?</strong> Обадете се направо на <span data-call-service>{{ SERVICES[service] }}</span>.</p>
+                <a class="button button--danger" href="tel:{{ PHONES[service]['tel'] }}" data-call-link>Обади се ·&nbsp;<span class="nowrap" data-call-number>{{ PHONES[service]['display'] }}</span></a>
+                <p class="hint">При опасност за живота се обадете на <a href="tel:112">112</a>.</p>
+            </div>
+        {% endif %}
+
+        <form class="form" action="{{ url_for('reports.create') }}" method="post" enctype="multipart/form-data">
+            <label for="description">Опишете проблема с думи</label>
+            <textarea id="description" name="description" rows="3" maxlength="1000" placeholder="Например: спукана тръба, няма вода от сутринта" required data-bot-input data-bot-url="{{ url_for('reports.route_guess') }}" data-new-url="{{ url_for('reports.new') }}"></textarea>
+            <div class="bot" data-bot hidden aria-live="polite">
+                <span class="bot__mark" aria-hidden="true"></span>
+                <p class="bot__text"><span class="bot__name">Бот</span> <span data-bot-text></span></p>
+                <a class="button button--small" data-bot-switch hidden>Смени вида</a>
+            </div>
+
+            <fieldset class="choices">
+                <legend>Какъв е проблемът?</legend>
+                {% for key, category in choices.items() %}
+                    <label class="choice">
+                        <input type="radio" name="category" value="{{ key }}" {% if key == selected or (not selected and loop.first) %}checked{% endif %} required data-service="{{ SERVICES[category['service']] }}" data-phone="{{ PHONES[category['service']]['display'] }}" data-phone-tel="{{ PHONES[category['service']]['tel'] }}">
+                        <span class="choice__body">
+                            <strong>{{ category['label'] }}</strong>
+                            <small>отива до {{ SERVICES[category['service']] }}</small>
+                        </span>
+                    </label>
+                {% endfor %}
+            </fieldset>
+
+            <div class="picker js-only">
+                <div class="picker__head">
+                    <span class="label">Къде е проблемът?</span>
+                    <button type="button" class="button button--small button--primary" data-action="locate">Къде съм</button>
+                </div>
+                <p class="hint" data-picker-hint>Натиснете „Къде съм“ и адресът ще се попълни сам. Или докоснете картата там, където е проблемът.</p>
+                <div class="map map--picker" data-map-picker data-lat="{{ center[0] }}" data-lng="{{ center[1] }}"></div>
+            </div>
+            <input type="hidden" name="lat" data-field="lat">
+            <input type="hidden" name="lng" data-field="lng">
+
+            <label for="address">Адрес или ориентир <span class="hint js-only-inline">(попълва се сам, може да го поправите)</span></label>
+            <input type="text" id="address" name="address" placeholder="напр. ул. „Генерал Столетов“ 12" data-field="address" required>
+
+            <label for="neighborhood">Квартал</label>
+            <select id="neighborhood" name="neighborhood" data-field="neighborhood">
+                <option value="">— изберете —</option>
+                {% for name in neighborhoods %}
+                    <option value="{{ name }}">{{ name }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="photo">Снимка <span class="hint">(по желание)</span></label>
+            <input type="file" id="photo" name="photo" accept="image/*" data-photo-input>
+            <img class="photo-preview" data-photo-preview alt="Преглед на снимката" hidden>
+
+            <div class="visually-hidden" aria-hidden="true">
+                <label for="website">Уебсайт (оставете празно)</label>
+                <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+            </div>
+
+            <button type="submit" class="button button--primary button--wide">Изпрати</button>
+        </form>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="{{ url_for('static', filename='js/map.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/report_form.js') }}" defer></script>
+{% endblock %}
