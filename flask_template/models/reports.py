@@ -1,3 +1,5 @@
+import math
+
 from ..db import get_db
 from .catalog import CATEGORIES
 
@@ -73,10 +75,13 @@ def get_by_id(report_id):
     return get_db().execute(_SELECT + " WHERE r.id = ?", (report_id,)).fetchone()
 
 
-def get_all(filters=None, order="newest", limit=None):
+def get_all(filters=None, order="newest", limit=None, include_rejected=False):
     """Return reports matching the filters, e.g. {"status": "waiting"}.
-    Unknown filters and empty values are ignored."""
+    Unknown filters and empty values are ignored. Rejected (fake) reports are
+    left out unless include_rejected is True."""
     where, values = [], []
+    if not include_rejected:
+        where.append("r.status != 'rejected'")
     for name, value in (filters or {}).items():
         if name in _FILTERS and value:
             where.append(f"{_FILTERS[name]} = ?")
@@ -122,10 +127,10 @@ def count_by_status(service=None):
         sql += " WHERE service = ?"
         values.append(service)
     sql += " GROUP BY status"
-    counts = {"waiting": 0, "accepted": 0, "resolved": 0}
+    counts = {"waiting": 0, "accepted": 0, "resolved": 0, "rejected": 0}
     for row in get_db().execute(sql, values).fetchall():
         counts[row["status"]] = row["n"]
-    counts["total"] = sum(counts.values())
+    counts["total"] = counts["waiting"] + counts["accepted"] + counts["resolved"]
     return counts
 
 
@@ -136,7 +141,7 @@ def count_open_by(column, service=None):
         return []
     sql = (
         f"SELECT {column} AS name, COUNT(*) AS n FROM reports"
-        " WHERE status != 'resolved'"
+        " WHERE status NOT IN ('resolved', 'rejected')"
     )
     values = []
     if service:
@@ -166,7 +171,7 @@ def map_points():
         get_db()
         .execute(
             _SELECT + " WHERE r.lat IS NOT NULL AND r.lng IS NOT NULL"
-            " ORDER BY r.created_at DESC"
+            " AND r.status != 'rejected' ORDER BY r.created_at DESC"
         )
         .fetchall()
     )
@@ -184,3 +189,66 @@ def map_points():
         }
         for row in rows
     ]
+
+
+# ---------- Protection against fake and spam signals ----------
+
+
+def count_recent_by_user(user_id, hours=24):
+    """How many reports this person made in the last `hours`."""
+    return (
+        get_db()
+        .execute(
+            "SELECT COUNT(*) FROM reports WHERE user_id = ?"
+            " AND created_at > datetime('now', ?)",
+            (user_id, f"-{hours} hours"),
+        )
+        .fetchone()[0]
+    )
+
+
+def seconds_since_last(user_id):
+    """Seconds since this person's last report, or None if they have none."""
+    return (
+        get_db()
+        .execute(
+            "SELECT (julianday('now') - julianday(MAX(created_at))) * 86400"
+            " FROM reports WHERE user_id = ?",
+            (user_id,),
+        )
+        .fetchone()[0]
+    )
+
+
+def count_rejected_by_user(user_id):
+    """How many of this person's reports staff rejected as fake."""
+    return (
+        get_db()
+        .execute(
+            "SELECT COUNT(*) FROM reports WHERE user_id = ? AND status = 'rejected'",
+            (user_id,),
+        )
+        .fetchone()[0]
+    )
+
+
+def _metres(lat1, lng1, lat2, lng2):
+    """Distance in metres between two points (good enough inside a city)."""
+    x = math.radians(lng2 - lng1) * math.cos(math.radians((lat1 + lat2) / 2))
+    y = math.radians(lat2 - lat1)
+    return 6_371_000 * math.hypot(x, y)
+
+
+def find_nearby_open(category, lat, lng, metres=100, hours=48):
+    """Return an open report of the same problem within `metres` made in the
+    last `hours`, or None."""
+    rows = get_db().execute(
+        "SELECT id, lat, lng FROM reports WHERE category = ?"
+        " AND status IN ('waiting', 'accepted') AND lat IS NOT NULL"
+        " AND created_at > datetime('now', ?) ORDER BY created_at DESC",
+        (category, f"-{hours} hours"),
+    )
+    for row in rows:
+        if _metres(lat, lng, row["lat"], row["lng"]) <= metres:
+            return row
+    return None

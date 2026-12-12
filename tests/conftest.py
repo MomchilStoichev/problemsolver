@@ -9,6 +9,13 @@ from flask_template.models import users
 
 PASSWORD = "secret123"
 
+STAFF_PHONES = {
+    "obshtina": "+359888000001",
+    "vik": "+359888000002",
+    "erp": "+359888000003",
+    "chistota": "+359888000004",
+}
+
 
 @pytest.fixture
 def app():
@@ -33,34 +40,31 @@ def client(app):
     return app.test_client()
 
 
-def login(client, email, password=PASSWORD):
-    """Log in through the real login form."""
-    return client.post("/auth/login", data={"email": email, "password": password})
+def login(client, who, password=PASSWORD):
+    """Log in through the real login form with an email or a phone."""
+    return client.post("/auth/login", data={"login": who, "password": password})
 
 
 @pytest.fixture
 def resident(app, client):
-    """A logged-in resident with a confirmed email. Returns their id."""
+    """A logged-in resident. Returns their id."""
     with app.app_context():
-        user_id = users.create("Мария", "maria@test.bg", PASSWORD)
-        users.confirm_email(user_id, users.get_by_id(user_id)["verify_code"])
+        user_id = users.create(
+            "Мария Иванова", "+359888100001", "maria@test.bg", PASSWORD
+        )
     login(client, "maria@test.bg")
     return user_id
 
 
-@pytest.fixture
-def unverified(app, client):
-    """A logged-in resident who has not confirmed their email yet. Returns their id."""
-    with app.app_context():
-        user_id = users.create("Петър", "petar@test.bg", PASSWORD)
-    login(client, "petar@test.bg")
-    return user_id
-
-
 def make_staff(app, client, service):
-    """Create a staff member of a service and log them in. Returns their id."""
+    """Create a staff member of a service and log them in. Returns the login
+    response."""
     with app.app_context():
-        email = f"{service}@test.bg"
-        user_id = users.create_staff("Служител", email, PASSWORD, service)
-    login(client, f"{service}@test.bg")
-    return user_id
+        users.create_staff(
+            "Служител Тестов",
+            STAFF_PHONES[service],
+            f"{service}@test.bg",
+            PASSWORD,
+            service,
+        )
+    return login(client, f"{service}@test.bg")

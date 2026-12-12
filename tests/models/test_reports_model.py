@@ -6,7 +6,7 @@ from flask_template.models import reports, users, votes
 @pytest.fixture
 def author(app):
     with app.app_context():
-        return users.create("Мария", "maria@test.bg", "secret123")
+        return users.create("Мария", "+359888200001", "maria@test.bg", "secret123")
 
 
 def test_create_takes_kind_and_service_from_category(app, author):
@@ -64,7 +64,7 @@ def test_priority_puts_urgent_first(app, author):
 
 def test_get_by_user(app, author):
     with app.app_context():
-        other = users.create("Петър", "petar@test.bg", "secret123")
+        other = users.create("Петър", "+359888200002", "petar@test.bg", "secret123")
         reports.create(author, "water", "А", "1")
         reports.create(other, "water", "Б", "2")
         assert len(reports.get_by_user(author)) == 1
@@ -77,7 +77,13 @@ def test_update_status_and_counts(app, author):
         reports.update_status(report_id, "resolved", "Оправено")
         assert reports.get_by_id(report_id)["staff_note"] == "Оправено"
         counts = reports.count_by_status()
-        assert counts == {"waiting": 1, "accepted": 0, "resolved": 1, "total": 2}
+        assert counts == {
+            "waiting": 1,
+            "accepted": 0,
+            "resolved": 1,
+            "rejected": 0,
+            "total": 2,
+        }
         assert reports.count_by_status("vik")["total"] == 1
         assert reports.average_days_to_resolve() is not None
 
@@ -89,7 +95,7 @@ def test_count_open_by(app, author):
         reports.create(author, "trash", "В", "3", "Център")
         assert reports.count_open_by("category")[0] == ("water", 2)
         assert reports.count_open_by("neighborhood", "chistota") == [("Център", 1)]
-        assert reports.count_open_by("password_hash") == []
+        assert reports.count_open_by("phone") == []
 
 
 def test_average_days_without_resolved_is_none(app):

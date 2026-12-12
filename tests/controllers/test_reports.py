@@ -120,7 +120,7 @@ def test_detail_missing_is_404(client):
 
 def test_vote(app, client, resident):
     with app.app_context():
-        neighbour = users.create("Съсед", "sased@test.bg", "secret123")
+        neighbour = users.create("Съсед", "+359888200003", "sased@test.bg", "secret123")
         reports.create(neighbour, "water", "А", "1")
     client.post("/reports/1/vote")
     client.post("/reports/1/vote")

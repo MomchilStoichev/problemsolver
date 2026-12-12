@@ -6,7 +6,7 @@ from flask_template.models import reports, users
 def add_reports(app):
     """One water report (ВиК) and one pothole (Община)."""
     with app.app_context():
-        author = users.create("Мария", "maria@test.bg", "secret123")
+        author = users.create("Мария", "+359888200001", "maria@test.bg", "secret123")
         reports.create(author, "water", "Няма вода", "бл. 21")
         reports.create(author, "pothole", "Дупка", "ул. Калиакра")
 

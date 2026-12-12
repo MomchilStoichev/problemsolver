@@ -33,9 +33,9 @@ def index():
     filters = {"service": service}
     if status in catalog.STATUSES:
         filters["status"] = status
-    rows = reports.get_all(filters, order="priority")
+    rows = reports.get_all(filters, order="priority", include_rejected=True)
     if status == "open":
-        rows = [row for row in rows if row["status"] != "resolved"]
+        rows = [row for row in rows if row["status"] in ("waiting", "accepted")]
     return render_template(
         "staff/index.html",
         reports=rows,

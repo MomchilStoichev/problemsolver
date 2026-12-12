@@ -32,7 +32,7 @@
                 <span>Статус</span>
                 <select name="status">
                     <option value="">Всички</option>
-                    {% for key, label in STATUSES.items() %}
+                    {% for key, label in STATUSES.items() if key != 'rejected' %}
                         <option value="{{ key }}" {% if filters['status'] == key %}selected{% endif %}>{{ label }}</option>
                     {% endfor %}
                 </select>

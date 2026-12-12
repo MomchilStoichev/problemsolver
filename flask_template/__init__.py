@@ -11,9 +11,6 @@ def create_app(test_config=None):
         DATABASE=os.path.join(app.instance_path, "flask_template.sqlite"),
         # Photos bigger than this are refused (10 MB).
         MAX_CONTENT_LENGTH=10 * 1024 * 1024,
-        # Demo mode: show the email code on screen. Set to False in
-        # instance/config.py once a real mail server (MAIL_HOST...) is set up.
-        SHOW_CODES=True,
     )
 
     if test_config is None:

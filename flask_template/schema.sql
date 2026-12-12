@@ -5,15 +5,16 @@ DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS messages;
 
 -- People who use the app: residents (role 'resident') and staff of a service (role 'staff').
+-- They register with name, phone, email and password, and log in with their
+-- email or phone and the password.
 CREATE TABLE users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
+    phone TEXT NOT NULL UNIQUE,
     email TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
     role TEXT NOT NULL DEFAULT 'resident',
     service TEXT,
-    email_verified INTEGER NOT NULL DEFAULT 0,
-    verify_code TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

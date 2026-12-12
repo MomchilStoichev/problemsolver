@@ -10,14 +10,20 @@ from flask import (
     send_from_directory,
     url_for,
 )
+from markupsafe import Markup
 
 from .. import uploads
 from ..models import catalog, reports, votes
-from .auth import login_required, verified_required
+from .auth import login_required
 
 bp = Blueprint("reports", __name__, url_prefix="/reports")
 
 MAX_DESCRIPTION = 1000
+
+# Protection against fake and spam signals.
+MAX_PER_DAY = 5
+MIN_SECONDS_BETWEEN = 120
+MAX_REJECTED = 3  # after this many fake reports the person cannot report anymore
 
 # Dobrich and the villages around it, so map points far away are refused.
 LAT_RANGE = (43.40, 43.75)
@@ -81,7 +87,7 @@ def index():
 
 
 @bp.route("/new")
-@verified_required
+@login_required
 def new():
     """The form for a new urgent signal or inquiry."""
     category = request.args.get("category", "")
@@ -100,8 +106,23 @@ def new():
     )
 
 
+def _spam_problem(user_id):
+    """Return why this person may not report right now, or None."""
+    if reports.count_rejected_by_user(user_id) >= MAX_REJECTED:
+        return (
+            "Няколко ваши сигнала бяха отхвърлени като неверни, затова профилът"
+            " не може да подава нови сигнали. Свържете се с общината."
+        )
+    seconds = reports.seconds_since_last(user_id)
+    if seconds is not None and seconds < MIN_SECONDS_BETWEEN:
+        return "Изчакайте 2 минути между два сигнала."
+    if reports.count_recent_by_user(user_id) >= MAX_PER_DAY:
+        return f"Може да подадете най-много {MAX_PER_DAY} сигнала на ден."
+    return None
+
+
 @bp.route("/new", methods=("POST",))
-@verified_required
+@login_required
 def create():
     """Save a new report from the form."""
     form = request.form
@@ -112,6 +133,25 @@ def create():
     lat = _number(form.get("lat"), *LAT_RANGE)
     lng = _number(form.get("lng"), *LNG_RANGE)
     has_point = lat is not None and lng is not None
+    back = redirect(url_for("reports.new", category=category))
+    if form.get("website"):  # hidden field: only bots fill it in
+        return back
+    problem = _spam_problem(g.user["id"])
+    if problem:
+        flash(problem)
+        return back
+    if has_point and category in catalog.CATEGORIES:
+        same = reports.find_nearby_open(category, lat, lng)
+        if same:
+            link = url_for("reports.detail", report_id=same["id"])
+            flash(
+                Markup(
+                    "Вече има такъв сигнал наблизо. Вместо нов, натиснете"
+                    f' „И мен ме засяга“ на <a href="{link}">'
+                    f"сигнал №{same['id']}</a>."
+                )
+            )
+            return back
     if not address and has_point:
         address = "Точка на картата"
     if category not in catalog.CATEGORIES or not description or not address:

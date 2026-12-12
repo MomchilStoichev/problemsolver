@@ -1,66 +1,74 @@
+import pytest
+
 from flask_template.models import users
 
+PHONE = "+359888123456"
+EMAIL = "maria@test.bg"
+PASSWORD = "secret123"
 
-def test_create_and_get_by_email(app):
+
+def make(app):
     with app.app_context():
-        user_id = users.create("Мария", "Maria@Test.bg", "secret123")
-        user = users.get_by_email("maria@test.bg")
-    assert user["id"] == user_id
+        return users.create("Мария Иванова", PHONE, EMAIL, PASSWORD)
+
+
+@pytest.mark.parametrize(
+    "typed",
+    ["0888123456", "088 812 3456", "+359888123456", "359 888 123 456", "0888-123-456"],
+)
+def test_normalize_phone_accepts_bulgarian_mobiles(typed):
+    assert users.normalize_phone(typed) == PHONE
+
+
+@pytest.mark.parametrize("typed", ["", "123", "0581234567", "+44 7700 900123", "абв"])
+def test_normalize_phone_refuses_other_numbers(typed):
+    assert users.normalize_phone(typed) is None
+
+
+@pytest.mark.parametrize("typed", ["Maria@Test.bg ", "maria@test.bg"])
+def test_normalize_email(typed):
+    assert users.normalize_email(typed) == EMAIL
+
+
+@pytest.mark.parametrize("typed", ["", "maria", "maria@", "@test.bg", "ma ria@test.bg"])
+def test_normalize_email_refuses_bad(typed):
+    assert users.normalize_email(typed) is None
+
+
+def test_create_and_find_by_phone_or_email(app):
+    user_id = make(app)
+    with app.app_context():
+        assert users.get_by_phone(PHONE)["id"] == user_id
+        user = users.get_by_email(EMAIL)
+    assert user["name"] == "Мария Иванова"
     assert user["role"] == "resident"
-    assert user["email_verified"] == 0
-    assert len(user["verify_code"]) == 6
+    assert PASSWORD not in user["password_hash"]
 
 
-def test_create_duplicate_email_returns_none(app):
+def test_duplicate_phone_or_email_returns_none(app):
+    make(app)
     with app.app_context():
-        users.create("Мария", "maria@test.bg", "secret123")
-        assert users.create("Друга", "maria@test.bg", "secret456") is None
+        assert users.create("Друга", PHONE, "other@test.bg", PASSWORD) is None
+        assert users.create("Друга", "+359888999999", EMAIL, PASSWORD) is None
 
 
-def test_password_is_not_stored_in_plain_text(app):
+def test_check_login_with_email_or_phone(app):
+    make(app)
     with app.app_context():
-        user_id = users.create("Мария", "maria@test.bg", "secret123")
-        assert "secret123" not in users.get_by_id(user_id)["password_hash"]
+        assert users.check_login("Maria@Test.bg", PASSWORD) is not None
+        assert users.check_login("0888 123 456", PASSWORD) is not None
+        assert users.check_login(EMAIL, "wrong") is None
+        assert users.check_login("nobody@test.bg", PASSWORD) is None
 
 
-def test_check_login(app):
+def test_create_staff(app):
     with app.app_context():
-        users.create("Мария", "maria@test.bg", "secret123")
-        assert users.check_login("maria@test.bg", "secret123") is not None
-        assert users.check_login("maria@test.bg", "wrong") is None
-        assert users.check_login("nobody@test.bg", "secret123") is None
-
-
-def test_confirm_email_with_right_code(app):
-    with app.app_context():
-        user_id = users.create("Мария", "maria@test.bg", "secret123")
-        code = users.get_by_id(user_id)["verify_code"]
-        assert users.confirm_email(user_id, code)
-        assert users.get_by_id(user_id)["email_verified"] == 1
-
-
-def test_confirm_email_with_wrong_code(app):
-    with app.app_context():
-        user_id = users.create("Мария", "maria@test.bg", "secret123")
-        assert not users.confirm_email(user_id, "000000x")
-        assert not users.confirm_email(user_id, "")
-        assert users.get_by_id(user_id)["email_verified"] == 0
-
-
-def test_reset_code_changes_the_code(app):
-    with app.app_context():
-        user_id = users.create("Мария", "maria@test.bg", "secret123")
-        code = users.reset_code(user_id)
-        assert users.get_by_id(user_id)["verify_code"] == code
-
-
-def test_create_staff_is_verified(app):
-    with app.app_context():
-        user_id = users.create_staff("Галя", "vik@test.bg", "secret123", "vik")
+        user_id = users.create_staff(
+            "Галя Петрова", "+359888000002", "vik@test.bg", PASSWORD, "vik"
+        )
         user = users.get_by_id(user_id)
     assert user["role"] == "staff"
     assert user["service"] == "vik"
-    assert user["email_verified"] == 1
 
 
 def test_get_by_id_missing(app):

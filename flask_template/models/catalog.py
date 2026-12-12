@@ -46,7 +46,12 @@ CATEGORIES = {
 
 KINDS = {"urgent": "Спешен сигнал", "inquiry": "Запитване"}
 
-STATUSES = {"waiting": "Чака", "accepted": "Приет", "resolved": "Решен"}
+STATUSES = {
+    "waiting": "Чака",
+    "accepted": "Приет",
+    "resolved": "Решен",
+    "rejected": "Отхвърлен",  # fake or wrong: hidden from the public lists and map
+}
 
 NEIGHBORHOODS = [
     "Център",

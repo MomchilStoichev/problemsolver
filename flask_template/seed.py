@@ -3,14 +3,14 @@
 Run with `uv run flask --app flask_template seed-db` (after `init-db`).
 Add a few rows for every new feature here, using the model functions.
 
-Demo accounts (password for all: demo1234):
-    obshtina@dobrichalert.bg  staff, Община Добрич (sees every report)
-    vik@dobrichalert.bg       staff, ВиК Добрич
-    erp@dobrichalert.bg       staff, Електроразпределение Север
-    chistota@dobrichalert.bg  staff, Сметосъбиране
-    maria@example.com         resident (email already confirmed)
+Demo accounts (log in with the email or the phone; password for all: demo1234):
+    obshtina@dobrichalert.bg  0888 000 001  staff, Община Добрич (sees every report)
+    vik@dobrichalert.bg       0888 000 002  staff, ВиК Добрич
+    erp@dobrichalert.bg       0888 000 003  staff, Електроразпределение Север
+    chistota@dobrichalert.bg  0888 000 004  staff, Сметосъбиране
+    maria@example.com         0888 000 010  resident
 
-The places and points on the map are made up for the demo.
+The phones, places and points on the map are made up for the demo.
 """
 
 from datetime import UTC, datetime, timedelta
@@ -23,18 +23,18 @@ from .models import reports, users, votes
 PASSWORD = "demo1234"
 
 STAFF = [
-    ("Иван Петров", "obshtina@dobrichalert.bg", "obshtina"),
-    ("Галя Иванова", "vik@dobrichalert.bg", "vik"),
-    ("Николай Стоянов", "erp@dobrichalert.bg", "erp"),
-    ("Росица Димова", "chistota@dobrichalert.bg", "chistota"),
+    ("Иван Петров", "+359888000001", "obshtina@dobrichalert.bg", "obshtina"),
+    ("Галя Иванова", "+359888000002", "vik@dobrichalert.bg", "vik"),
+    ("Николай Стоянов", "+359888000003", "erp@dobrichalert.bg", "erp"),
+    ("Росица Димова", "+359888000004", "chistota@dobrichalert.bg", "chistota"),
 ]
 
 RESIDENTS = [
-    ("Мария Георгиева", "maria@example.com"),
-    ("Петър Колев", "petar@example.com"),
-    ("Елена Тодорова", "elena@example.com"),
-    ("Стефан Маринов", "stefan@example.com"),
-    ("Десислава Николова", "desi@example.com"),
+    ("Мария Георгиева", "+359888000010", "maria@example.com"),
+    ("Петър Колев", "+359888000011", "petar@example.com"),
+    ("Елена Тодорова", "+359888000012", "elena@example.com"),
+    ("Стефан Маринов", "+359888000013", "stefan@example.com"),
+    ("Десислава Николова", "+359888000014", "desi@example.com"),
 ]
 
 # (resident index, category, address, neighbourhood, lat, lng, days ago,
@@ -200,13 +200,11 @@ REPORTS = [
 
 
 def seed():
-    for name, email, service in STAFF:
-        users.create_staff(name, email, PASSWORD, service)
+    for name, phone, email, service in STAFF:
+        users.create_staff(name, phone, email, PASSWORD, service)
     resident_ids = []
-    for name, email in RESIDENTS:
-        user_id = users.create(name, email, PASSWORD)
-        users.confirm_email(user_id, users.get_by_id(user_id)["verify_code"])
-        resident_ids.append(user_id)
+    for name, phone, email in RESIDENTS:
+        resident_ids.append(users.create(name, phone, email, PASSWORD))
 
     now = datetime.now(UTC)  # the database keeps times in UTC
     for row in REPORTS:

@@ -11,11 +11,11 @@ if errorlevel 1 (
 )
 
 rem First run only: create the new database and fill it with sample data.
-if not exist "instance\dobrichalert_ready_v2.txt" (
+if not exist "instance\dobrichalert_ready_v4.txt" (
   echo Preparing the database with sample data...
   uv run flask --app flask_template init-db || goto failed
   uv run flask --app flask_template seed-db || goto failed
-  echo ready> "instance\dobrichalert_ready_v2.txt"
+  echo ready> "instance\dobrichalert_ready_v4.txt"
 )
 
 echo.

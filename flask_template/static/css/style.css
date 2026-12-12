@@ -383,6 +383,7 @@ button {
 }
 
 input[type="text"],
+input[type="tel"],
 input[type="email"],
 input[type="password"],
 input[type="file"],
@@ -527,6 +528,11 @@ textarea:focus {
 .status--accepted {
     background: var(--color-inquiry-soft);
     color: var(--color-inquiry);
+}
+
+.status--rejected {
+    background: var(--color-line);
+    color: var(--color-muted);
 }
 
 .status--resolved {

@@ -40,7 +40,7 @@
         </div>
 
         <nav class="tabs" aria-label="Статус">
-            {% for key, label in [('open', 'Отворени'), ('waiting', 'Чакат'), ('accepted', 'Приети'), ('resolved', 'Решени'), ('all', 'Всички')] %}
+            {% for key, label in [('open', 'Отворени'), ('waiting', 'Чакат'), ('accepted', 'Приети'), ('resolved', 'Решени'), ('rejected', 'Отхвърлени'), ('all', 'Всички')] %}
                 <a href="{{ url_for('staff.index', status=key) }}" class="tabs__item{% if status == key %} is-active{% endif %}" {% if status == key %}aria-current="page"{% endif %}>{{ label }}</a>
             {% endfor %}
         </nav>
