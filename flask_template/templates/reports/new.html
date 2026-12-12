@@ -26,6 +26,14 @@
         {% endif %}
 
         <form class="form" action="{{ url_for('reports.create') }}" method="post" enctype="multipart/form-data">
+            <label for="description">Опишете проблема с думи</label>
+            <textarea id="description" name="description" rows="3" maxlength="1000" placeholder="Например: спукана тръба, няма вода от сутринта" required data-bot-input data-bot-url="{{ url_for('reports.route_guess') }}" data-new-url="{{ url_for('reports.new') }}"></textarea>
+            <div class="bot" data-bot hidden aria-live="polite">
+                <span class="bot__mark" aria-hidden="true"></span>
+                <p class="bot__text"><span class="bot__name">Бот</span> <span data-bot-text></span></p>
+                <a class="button button--small" data-bot-switch hidden>Смени вида</a>
+            </div>
+
             <fieldset class="choices">
                 <legend>Какъв е проблемът?</legend>
                 {% for key, category in choices.items() %}
@@ -64,9 +72,6 @@
             <label for="photo">Снимка <span class="hint">(по желание)</span></label>
             <input type="file" id="photo" name="photo" accept="image/*" data-photo-input>
             <img class="photo-preview" data-photo-preview alt="Преглед на снимката" hidden>
-
-            <label for="description">Описание</label>
-            <textarea id="description" name="description" rows="4" maxlength="1000" placeholder="Какво се случва и от кога?" required></textarea>
 
             <div class="visually-hidden" aria-hidden="true">
                 <label for="website">Уебсайт (оставете празно)</label>

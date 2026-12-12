@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block title %}Няма интернет{% endblock %}
+
+{% block content %}
+    <section class="section">
+        <p class="eyebrow">Без връзка</p>
+        <h1>Няма интернет</h1>
+        <p class="lead">Телефонът не е свързан с интернет. Сигналите, които вече сте отваряли, се виждат и сега. Нов сигнал може да подадете, когато връзката се върне.</p>
+        <p><a class="button button--primary" href="{{ url_for('home.index') }}">Опитай пак</a></p>
+    </section>
+{% endblock %}

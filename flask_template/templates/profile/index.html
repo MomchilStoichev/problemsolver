@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Моят профил{% endblock %}
+
+{% block content %}
+    <section class="panel profile">
+        <p class="eyebrow">Моят профил</p>
+        <div class="profile__head">
+            <div class="avatar avatar--big">
+                {% if has_avatar %}
+                    <img src="{{ url_for('profile.photo', user_id=g.user['id']) }}?v={{ range(100000)|random }}" alt="Профилна снимка на {{ g.user['name'] }}">
+                {% else %}
+                    <span aria-hidden="true">{{ g.user['name'][:1] }}</span>
+                {% endif %}
+            </div>
+            <div>
+                <h1>{{ g.user['name'] }}</h1>
+                <p class="hint">{% if g.user['role'] == 'staff' %}Служител · {{ SERVICES[g.user['service']] }}{% else %}Жител на Добрич{% endif %}</p>
+            </div>
+        </div>
+
+        <form class="profile__photo" action="{{ url_for('profile.change_photo') }}" method="post" enctype="multipart/form-data">
+            <label for="photo">Смени профилната снимка</label>
+            <input type="file" id="photo" name="photo" accept="image/*" required>
+            <button type="submit" class="button button--small button--primary">Запази снимката</button>
+        </form>
+
+        <dl class="profile__data">
+            <div><dt>Име и фамилия</dt><dd>{{ g.user['name'] }}</dd></div>
+            <div><dt>Мобилен телефон</dt><dd>{{ g.user['phone'] }}</dd></div>
+            <div><dt>Имейл</dt><dd>{{ g.user['email'] }}</dd></div>
+            <div><dt>Профил</dt><dd>{% if g.user['role'] == 'staff' %}Служител, {{ SERVICES[g.user['service']] }}{% else %}Жител{% endif %}</dd></div>
+            <div><dt>Регистриран на</dt><dd>{{ g.user['created_at']|bgdate }}</dd></div>
+            {% if g.user['role'] != 'staff' %}
+                <div><dt>Моите сигнали</dt><dd><a href="{{ url_for('reports.mine') }}">{{ report_count }}</a>, от тях решени: {{ resolved_count }}</dd></div>
+            {% endif %}
+        </dl>
+    </section>
+{% endblock %}

@@ -13,7 +13,7 @@ from flask import (
 from markupsafe import Markup
 
 from .. import uploads
-from ..models import catalog, reports, votes
+from ..models import catalog, reports, router, votes
 from .auth import login_required
 
 bp = Blueprint("reports", __name__, url_prefix="/reports")
@@ -128,6 +128,10 @@ def create():
     form = request.form
     category = form.get("category", "")
     description = form.get("description", "").strip()[:MAX_DESCRIPTION]
+    if category not in catalog.CATEGORIES:
+        # No type chosen: the routing bot picks it from the description.
+        guessed = router.guess(description)
+        category = guessed["category"] if guessed else category
     address = form.get("address", "").strip()
     neighborhood = form.get("neighborhood", "")
     lat = _number(form.get("lat"), *LAT_RANGE)
@@ -227,6 +231,12 @@ def mine():
 def map_view():
     """A map of Dobrich with every report on it."""
     return render_template("reports/map.html", center=catalog.CITY_CENTER)
+
+
+@bp.route("/route.json")
+def route_guess():
+    """The routing bot for the report form: which type and service fit this text."""
+    return jsonify(router.guess(request.args.get("text", "")[:MAX_DESCRIPTION]))
 
 
 @bp.route("/points.json")

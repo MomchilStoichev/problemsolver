@@ -2,38 +2,105 @@
 
 {% block title %}Начало{% endblock %}
 
-{% block content %}
-    <section class="hero">
-        <p class="eyebrow">Добрич · сигнали от гражданите</p>
-        <h1>Видя проблем в града? <span class="accent">Кажи го.</span></h1>
-        <p class="lead">Подай сигнал за минута. Той отива направо при службата, която отговаря, и можеш да следиш какво се случва с него.</p>
+{% block body_class %}page-home{% endblock %}
 
-        <div class="hero__actions">
-            <a class="big-action big-action--urgent" href="{{ url_for('reports.new', kind='urgent') }}">
-                <strong>Спешен сигнал</strong>
-                <span>Авария: ток, вода, наводнение, заледяване, паднали клони</span>
-            </a>
-            <a class="big-action big-action--inquiry" href="{{ url_for('reports.new', kind='inquiry') }}">
-                <strong>Запитване</strong>
-                <span>Дупки, боклук, неокосена трева</span>
-            </a>
+{% block content %}
+    {% set open_count = counts['waiting'] + counts['accepted'] %}
+    <section class="bento" aria-label="DobrichAlert">
+        <div class="bento__hero glass" data-tilt>
+            <svg class="data-flow" viewBox="0 0 600 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-parallax="0.12">
+                <path d="M40 300 C 140 220, 180 260, 260 180 S 420 80, 560 120" />
+                <path d="M20 120 C 120 140, 200 60, 300 90 S 470 240, 590 260" />
+                <path d="M120 340 C 180 260, 300 300, 360 220 S 480 140, 540 40" />
+                <path d="M0 220 C 90 200, 160 160, 240 200 S 380 330, 600 300" />
+                <circle cx="260" cy="180" r="3" /><circle cx="300" cy="90" r="3" /><circle cx="360" cy="220" r="3" />
+                <circle cx="560" cy="120" r="3" /><circle cx="240" cy="200" r="3" /><circle cx="540" cy="40" r="3" />
+            </svg>
+            <div class="bento__hero-text">
+                <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Добрич · сигнали на живо</p>
+                <h1>Видя проблем в града? <span class="accent">Кажи го.</span></h1>
+                <p class="lead">Подай сигнал за минута. Той отива направо при службата, която отговаря, и можеш да следиш какво се случва с него.</p>
+                <div class="hero__actions">
+                    <a class="big-action big-action--urgent" href="{{ url_for('reports.new', kind='urgent') }}">
+                        <strong>Спешен сигнал</strong>
+                        <span>Авария: ток, вода, наводнение, заледяване, паднали клони</span>
+                    </a>
+                    <a class="big-action big-action--inquiry shimmer" href="{{ url_for('reports.new', kind='inquiry') }}">
+                        <strong>Запитване</strong>
+                        <span>Дупки, боклук, неокосена трева</span>
+                    </a>
+                </div>
+            </div>
         </div>
 
-        <ul class="quick" aria-label="Бърз сигнал">
-            {% for key, category in urgent.items() %}
-                <li><a class="chip chip--urgent" href="{{ url_for('reports.new', category=key) }}">{{ category['label'] }}</a></li>
-            {% endfor %}
-            {% for key, category in inquiry.items() %}
-                <li><a class="chip" href="{{ url_for('reports.new', category=key) }}">{{ category['label'] }}</a></li>
-            {% endfor %}
-        </ul>
+        <div class="bento__radar glass" data-tilt>
+            <div class="radar" role="img" aria-label="Радар на града: {{ open_count }} отворени сигнала">
+                <span class="radar__ring"></span>
+                <span class="radar__ring radar__ring--2"></span>
+                <span class="radar__ring radar__ring--3"></span>
+                <span class="radar__cross"></span>
+                <span class="radar__sweep"></span>
+                <span class="radar__orbit"><i></i></span>
+                <span class="radar__orbit radar__orbit--2"><i></i></span>
+                <span class="radar__orbit radar__orbit--3"><i></i></span>
+                {% for point in radar %}
+                    {% set x = [[50 + (point['lng'] - center[1]) * 1800, 8]|max, 92]|min %}
+                    {% set y = [[50 - (point['lat'] - center[0]) * 2400, 8]|max, 92]|min %}
+                    <a class="radar__blip radar__blip--{{ point['kind'] }}" href="{{ url_for('reports.detail', report_id=point['id']) }}" style="left: {{ x }}%; top: {{ y }}%; --delay: {{ loop.index0 * 0.37 }}s" title="{{ point['label'] }} · {{ point['address'] }}"></a>
+                {% endfor %}
+            </div>
+            <p class="radar__caption"><strong data-count="{{ open_count }}">{{ open_count }}</strong> отворени сигнала на радара</p>
+        </div>
+
+        <div class="stat glass" data-tilt><span class="stat__number" data-count="{{ counts['total'] }}">{{ counts['total'] }}</span><span class="stat__label">сигнала общо</span></div>
+        <div class="stat stat--warn glass" data-tilt><span class="stat__number" data-count="{{ open_count }}">{{ open_count }}</span><span class="stat__label">още не са решени</span></div>
+        <div class="stat stat--good glass" data-tilt><span class="stat__number" data-count="{{ counts['resolved'] }}">{{ counts['resolved'] }}</span><span class="stat__label">решени</span></div>
+
+        <div class="bento__quick glass">
+            <h2 class="bento__title">Бърз сигнал</h2>
+            <ul class="quick" aria-label="Бърз сигнал">
+                {% for key, category in urgent.items() %}
+                    <li><a class="chip chip--urgent" href="{{ url_for('reports.new', category=key) }}">{{ category['label'] }}</a></li>
+                {% endfor %}
+                {% for key, category in inquiry.items() %}
+                    <li><a class="chip" href="{{ url_for('reports.new', category=key) }}">{{ category['label'] }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="bento__graph glass" data-tilt>
+            <h2 class="bento__title">Сигнали по статус</h2>
+            {% set top_n = [counts['waiting'], counts['accepted'], counts['resolved'], 1]|max %}
+            <ul class="graph" aria-label="Сигнали по статус">
+                {% for key in ['waiting', 'accepted', 'resolved'] %}
+                    <li class="graph__bar graph__bar--{{ key }}" style="--value: {{ (counts[key] / top_n * 100)|round(1) }}%">
+                        <span class="graph__fill"></span>
+                        <strong>{{ counts[key] }}</strong>
+                        <span>{{ STATUSES[key] }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
     </section>
 
-    <section class="stats" aria-label="Числа">
-        <div class="stat"><span class="stat__number" data-count="{{ counts['total'] }}">{{ counts['total'] }}</span><span class="stat__label">сигнала общо</span></div>
-        <div class="stat"><span class="stat__number" data-count="{{ counts['waiting'] + counts['accepted'] }}">{{ counts['waiting'] + counts['accepted'] }}</span><span class="stat__label">още не са решени</span></div>
-        <div class="stat stat--good"><span class="stat__number" data-count="{{ counts['resolved'] }}">{{ counts['resolved'] }}</span><span class="stat__label">решени</span></div>
-    </section>
+    {% if ticker %}
+        <div class="ticker" aria-label="Последни сигнали на живо">
+            <span class="ticker__label"><span class="live-dot" aria-hidden="true"></span>На живо</span>
+            <div class="ticker__track">
+                {% for copy in [1, 2] %}
+                    <ul class="ticker__list" {% if copy == 2 %}aria-hidden="true"{% endif %}>
+                        {% for report in ticker %}
+                            <li class="ticker__item ticker__item--{{ report['kind'] }}">
+                                <a href="{{ url_for('reports.detail', report_id=report['id']) }}" {% if copy == 2 %}tabindex="-1"{% endif %}>
+                                    <span class="ticker__dot" aria-hidden="true"></span>{{ CATEGORIES[report['category']]['label'] }} · {{ report['address'] }} · {{ STATUSES[report['status']] }}
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
 
     {% if top %}
         <section class="section">

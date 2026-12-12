@@ -1,31 +1,40 @@
 :root {
     /* Design tokens: the only place colours, fonts and sizes are defined.
-       Everything below uses var(--name). Values come from DESIGN.md. */
-    --color-bg: #f5f3ee;
-    --color-surface: #fff;
-    --color-text: #18202b;
-    --color-muted: #5a6472;
-    --color-line: #e3dfd6;
-    --color-primary: #0e5a63;
-    --color-primary-dark: #0a434a;
-    --color-on-primary: #fff;
-    --color-accent: #f2b33d;
-    --color-urgent: #c43d2a;
-    --color-urgent-soft: #fbe7e3;
-    --color-inquiry: #2f5fb3;
-    --color-inquiry-soft: #e5edfa;
-    --color-good: #2d8a4e;
-    --color-good-soft: #e2f3e8;
-    --color-warn: #a86a12;
-    --color-warn-soft: #fbf0d9;
+       Everything below uses var(--name). Values come from DESIGN.md.
+       Theme: futuristic dark "city radar". */
+    --color-bg: #0b1412;
+    --color-surface: #14201a;
+    --color-glass: rgb(20 32 26 / 62%);
+    --color-heading: #e8ede6;
+    --color-text: #c5cec8;
+    --color-muted: #9baea4;
+    --color-line: rgb(155 174 164 / 18%);
+    --color-line-strong: rgb(216 247 147 / 28%);
+    --color-primary: #d8f793;
+    --color-primary-dark: #c4e872;
+    --color-on-primary: #0b1412;
+    --color-accent: #d8f793;
+    --color-glow: rgb(216 247 147 / 35%);
+    --color-urgent: #9b343f;
+    --color-urgent-text: #f0a5ae;
+    --color-on-urgent: #e8ede6;
+    --color-urgent-soft: rgb(155 52 63 / 24%);
+    --color-inquiry: #8ec9d8;
+    --color-inquiry-soft: rgb(142 201 216 / 14%);
+    --color-good: #d8f793;
+    --color-good-soft: rgb(216 247 147 / 12%);
+    --color-warn: #e9c46a;
+    --color-warn-soft: rgb(233 196 106 / 14%);
     --color-me: #ff7a00;
-    --font-body: "Manrope", system-ui, sans-serif;
-    --font-heading: var(--font-body);
-    --radius: 14px;
-    --radius-small: 8px;
+    --font-body: "Sofia Sans", system-ui, sans-serif;
+    --font-heading: "Exo 2", "Sofia Sans", system-ui, sans-serif;
+    --radius: 18px;
+    --radius-small: 10px;
     --space: 1rem;
-    --shadow: 0 1px 2px rgb(24 32 43 / 6%), 0 4px 16px rgb(24 32 43 / 6%);
-    --transition: 180ms ease;
+    --shadow: 0 1px 0 rgb(232 237 230 / 4%) inset, 0 12px 40px rgb(0 0 0 / 35%);
+    --shadow-glow: 0 0 0 1px var(--color-line-strong), 0 0 28px var(--color-glow);
+    --blur: blur(14px) saturate(130%);
+    --transition: 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
     --width: 720px;
     --width-wide: 1100px;
 }
@@ -73,22 +82,26 @@ h3 {
 
 h1 {
     font-size: clamp(1.6rem, 5vw, 2.2rem);
-    font-weight: 800;
+    font-weight: 300;
+    color: var(--color-heading);
+    letter-spacing: 0;
 }
 
 h2 {
     font-size: 1.2rem;
-    font-weight: 700;
+    font-weight: 400;
+    color: var(--color-heading);
 }
 
 h3 {
     font-size: 1.05rem;
-    font-weight: 700;
+    font-weight: 400;
+    color: var(--color-heading);
 }
 
 a {
     color: var(--color-primary);
-    font-weight: 600;
+    font-weight: 500;
 }
 
 img {
@@ -108,7 +121,7 @@ img {
 
 .eyebrow {
     color: var(--color-primary);
-    font-weight: 700;
+    font-weight: 500;
     font-size: 0.8rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -178,15 +191,16 @@ html:not(.js) .js-only-inline {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    color: var(--color-text);
+    color: var(--color-heading);
+    font-family: var(--font-heading);
     text-decoration: none;
-    font-weight: 600;
+    font-weight: 500;
     font-size: 1.1rem;
 }
 
 .brand strong {
     color: var(--color-primary);
-    font-weight: 800;
+    font-weight: 400;
 }
 
 .brand__mark {
@@ -196,8 +210,8 @@ html:not(.js) .js-only-inline {
     height: 1.9rem;
     border-radius: 50%;
     background: var(--color-urgent);
-    color: var(--color-on-primary);
-    font-weight: 800;
+    color: var(--color-on-urgent);
+    font-weight: 500;
 }
 
 .nav {
@@ -211,7 +225,7 @@ html:not(.js) .js-only-inline {
 .link-button {
     color: var(--color-text);
     text-decoration: none;
-    font-weight: 600;
+    font-weight: 500;
     font-size: 0.95rem;
 }
 
@@ -271,7 +285,7 @@ html:not(.js) .js-only-inline {
     padding: 0;
     cursor: pointer;
     font: inherit;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--color-primary);
     text-decoration: underline;
 }
@@ -299,7 +313,7 @@ button {
     padding: 0.7rem 1.2rem;
     min-height: 44px;
     font: inherit;
-    font-weight: 700;
+    font-weight: 500;
     background: var(--color-surface);
     color: var(--color-primary);
     border: 2px solid var(--color-primary);
@@ -325,7 +339,7 @@ button {
 .button--danger {
     background: var(--color-urgent);
     border-color: var(--color-urgent);
-    color: var(--color-on-primary);
+    color: var(--color-on-urgent);
 }
 
 .button--danger:hover {
@@ -373,7 +387,7 @@ button {
 
 .form label,
 .label {
-    font-weight: 700;
+    font-weight: 500;
     font-size: 0.95rem;
     margin-top: 0.6rem;
 }
@@ -411,7 +425,7 @@ textarea:focus {
     font-size: 1.6rem;
     letter-spacing: 0.4em;
     text-align: center;
-    font-weight: 800;
+    font-weight: 500;
 }
 
 .switch {
@@ -428,7 +442,7 @@ textarea:focus {
 }
 
 .choices legend {
-    font-weight: 700;
+    font-weight: 500;
     margin-bottom: 0.5rem;
 }
 
@@ -505,14 +519,14 @@ textarea:focus {
 .status {
     display: inline-block;
     font-size: 0.75rem;
-    font-weight: 700;
+    font-weight: 500;
     padding: 0.15rem 0.6rem;
     border-radius: 999px;
 }
 
 .tag--urgent {
     background: var(--color-urgent-soft);
-    color: var(--color-urgent);
+    color: var(--color-urgent-text);
 }
 
 .tag--inquiry {
@@ -549,7 +563,7 @@ textarea:focus {
     color: var(--color-text);
     text-decoration: none;
     font-size: 0.88rem;
-    font-weight: 600;
+    font-weight: 500;
     transition: border-color var(--transition);
 }
 
@@ -560,7 +574,7 @@ textarea:focus {
 .chip--urgent {
     border-color: var(--color-urgent-soft);
     background: var(--color-urgent-soft);
-    color: var(--color-urgent);
+    color: var(--color-urgent-text);
 }
 
 /* ---------- Home ---------- */
@@ -574,7 +588,7 @@ textarea:focus {
 }
 
 .accent {
-    color: var(--color-urgent);
+    color: var(--color-primary);
 }
 
 .hero__actions {
@@ -610,6 +624,7 @@ textarea:focus {
 
 .big-action--urgent {
     background: var(--color-urgent);
+    color: var(--color-on-urgent);
 }
 
 .big-action--inquiry {
@@ -643,14 +658,16 @@ textarea:focus {
 
 .stat__number {
     font-size: 1.8rem;
-    font-weight: 800;
+    font-weight: 300;
+    font-family: var(--font-heading);
+    color: var(--color-heading);
     line-height: 1.1;
 }
 
 .stat__label {
     color: var(--color-muted);
     font-size: 0.82rem;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .stat--good .stat__number {
@@ -731,7 +748,7 @@ textarea:focus {
 
 .votes {
     color: var(--color-primary);
-    font-weight: 800;
+    font-weight: 500;
 }
 
 .group {
@@ -759,7 +776,7 @@ textarea:focus {
     flex-direction: column;
     gap: 0.2rem;
     font-size: 0.82rem;
-    font-weight: 700;
+    font-weight: 500;
     color: var(--color-muted);
 }
 
@@ -798,7 +815,7 @@ textarea:focus {
 
 .detail__place {
     color: var(--color-muted);
-    font-weight: 600;
+    font-weight: 500;
     margin: 0 0 1rem;
 }
 
@@ -871,7 +888,7 @@ textarea:focus {
 .note footer {
     font-size: 0.85rem;
     color: var(--color-muted);
-    font-weight: 700;
+    font-weight: 500;
 }
 
 .detail__vote {
@@ -947,7 +964,7 @@ textarea:focus {
     padding: 0;
     margin: 0 0 0.75rem;
     font-size: 0.88rem;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .legend li {
@@ -996,7 +1013,7 @@ textarea:focus {
     stroke: var(--color-surface);
     stroke-width: 2.5;
     paint-order: stroke;
-    filter: drop-shadow(0 2px 3px rgb(24 32 43 / 35%));
+    filter: drop-shadow(0 2px 3px rgb(255 122 0 / 60%));
 }
 
 .map-bar {
@@ -1107,7 +1124,7 @@ textarea:focus {
 
 .staff-item__form label {
     font-size: 0.82rem;
-    font-weight: 700;
+    font-weight: 500;
 }
 
 .staff-item__form button {
@@ -1156,10 +1173,1201 @@ textarea:focus {
     }
 }
 
+/* ==========================================================================
+   Futuristic layer: glass panels, radar, light effects and motion.
+   Everything here is switched off for people who ask for less motion
+   (prefers-reduced-motion, at the end of the file).
+   ========================================================================== */
+
+/* ---------- Background: slowly shifting dark green + parallax grid ---------- */
+
+body {
+    background: var(--color-bg);
+    position: relative;
+    isolation: isolate;
+}
+
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.backdrop__glow {
+    position: absolute;
+    inset: -20%;
+    background:
+        radial-gradient(40% 35% at 20% 20%, rgb(216 247 147 / 9%), transparent 70%),
+        radial-gradient(45% 40% at 85% 30%, rgb(142 201 216 / 8%), transparent 70%),
+        radial-gradient(50% 45% at 50% 95%, rgb(20 32 26 / 95%), transparent 70%),
+        linear-gradient(160deg, #0b1412 0%, #10201a 45%, #0b1412 100%);
+    background-size: 160% 160%;
+    animation: gradient-shift 28s ease-in-out infinite alternate;
+}
+
+.backdrop__grid {
+    position: absolute;
+    inset: -40% 0;
+    background-image:
+        linear-gradient(rgb(216 247 147 / 4%) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(216 247 147 / 4%) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(70% 60% at 50% 30%, #000 30%, transparent 80%);
+    transform: translate3d(0, calc(var(--scroll, 0) * -0.15px), 0);
+    z-index: 1;
+}
+
+@keyframes gradient-shift {
+    from {
+        background-position: 0% 0%;
+    }
+    to {
+        background-position: 100% 100%;
+    }
+}
+
+/* ---------- Typography ---------- */
+
+body {
+    font-family: var(--font-body);
+}
+
+.eyebrow {
+    font-family: var(--font-heading);
+    letter-spacing: 0.18em;
+    color: var(--color-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.lead {
+    color: var(--color-text);
+}
+
+a {
+    transition: color var(--transition), text-shadow var(--transition);
+}
+
+a:hover {
+    text-shadow: 0 0 12px var(--color-glow);
+}
+
+::selection {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+/* ---------- Dark glassmorphism ---------- */
+
+.glass,
+.card,
+.panel,
+.stat,
+.empty,
+.flash,
+.locate-prompt,
+.locate-status {
+    background: var(--color-glass);
+    backdrop-filter: var(--blur);
+    border: 1px solid var(--color-line);
+    box-shadow: var(--shadow);
+}
+
+.glass {
+    border-radius: var(--radius);
+    position: relative;
+    overflow: hidden;
+}
+
+/* A thin light edge on the top of every glass panel. */
+.glass::before,
+.card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(140deg, rgb(216 247 147 / 30%), transparent 35%, transparent 70%, rgb(142 201 216 / 18%));
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+}
+
+.card {
+    position: relative;
+}
+
+.site-header {
+    background: rgb(11 20 18 / 72%);
+    backdrop-filter: var(--blur);
+    border-bottom: 1px solid var(--color-line);
+}
+
+.site-footer {
+    border-top: 1px solid var(--color-line);
+}
+
+/* ---------- Floating cards + 3D tilt (JS sets --rx / --ry) ---------- */
+
+.card,
+.stat,
+[data-tilt] {
+    --rx: 0deg;
+    --ry: 0deg;
+    --lift: 0px;
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift));
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    will-change: transform;
+}
+
+.card:hover,
+.stat:hover,
+[data-tilt]:hover {
+    --lift: -4px;
+    border-color: var(--color-line-strong);
+    box-shadow: var(--shadow), 0 0 32px rgb(216 247 147 / 12%);
+}
+
+.report-card--urgent:hover,
+.staff-item--urgent:hover {
+    box-shadow: var(--shadow), 0 0 32px rgb(155 52 63 / 30%);
+}
+
+/* ---------- Buttons, chips, inputs: micro-interactions ---------- */
+
+button,
+.button,
+.chip,
+.big-action,
+.nav .nav__report {
+    transition:
+        transform var(--transition),
+        box-shadow var(--transition),
+        background var(--transition),
+        border-color var(--transition);
+}
+
+button:active,
+.button:active,
+.chip:active,
+.big-action:active,
+.nav .nav__report:active {
+    transform: scale(0.97);
+}
+
+button {
+    background: transparent;
+}
+
+button:hover {
+    box-shadow: 0 0 18px var(--color-glow);
+}
+
+.button--primary,
+.nav .nav__report {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    border-color: var(--color-primary);
+    box-shadow: 0 0 22px rgb(216 247 147 / 25%);
+}
+
+.button--primary:hover,
+.nav .nav__report:hover {
+    box-shadow: 0 0 32px var(--color-glow);
+}
+
+.button--danger {
+    box-shadow: 0 0 22px rgb(155 52 63 / 40%);
+}
+
+.chip {
+    background: rgb(20 32 26 / 70%);
+    border-color: var(--color-line);
+}
+
+.chip:hover {
+    border-color: var(--color-primary);
+    color: var(--color-heading);
+    box-shadow: 0 0 16px rgb(216 247 147 / 18%);
+    transform: translateY(-2px);
+}
+
+.chip--urgent {
+    border-color: rgb(155 52 63 / 55%);
+}
+
+.chip--urgent:hover {
+    border-color: var(--color-urgent-text);
+    box-shadow: 0 0 16px rgb(155 52 63 / 45%);
+}
+
+input,
+select,
+textarea {
+    background: rgb(11 20 18 / 70%);
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    box-shadow: 0 0 0 3px rgb(216 247 147 / 15%), 0 0 18px rgb(216 247 147 / 15%);
+}
+
+select option {
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+.nav a:not(.nav__report) {
+    position: relative;
+}
+
+.nav a:not(.nav__report)::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 1px;
+    background: var(--color-primary);
+    box-shadow: 0 0 8px var(--color-primary);
+    transform: scaleX(0);
+    transition: transform var(--transition);
+}
+
+.nav a:not(.nav__report):hover::after {
+    transform: scaleX(1);
+}
+
+/* ---------- Shimmer: a light glint passing over the main buttons ---------- */
+
+.shimmer {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 -60%;
+    width: 45%;
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 55%), transparent);
+    transform: skewX(-20deg);
+    animation: shimmer 3.6s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 1;
+}
+
+@keyframes shimmer {
+    0%,
+    55% {
+        left: -60%;
+    }
+    100% {
+        left: 130%;
+    }
+}
+
+/* ---------- Pulse: red rings around critical signals ---------- */
+
+.live-dot,
+.ticker__item--urgent .ticker__dot,
+.tag--urgent::before {
+    position: relative;
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--color-primary);
+    box-shadow: 0 0 10px var(--color-primary);
+    flex: none;
+}
+
+.live-dot {
+    animation: pulse-lime 2s ease-out infinite;
+}
+
+.tag--urgent::before {
+    animation: pulse-small 2s ease-out infinite;
+}
+
+@keyframes pulse-lime {
+    0% {
+        box-shadow: 0 0 0 0 rgb(216 247 147 / 60%);
+    }
+    100% {
+        box-shadow: 0 0 0 8px rgb(216 247 147 / 0%);
+    }
+}
+
+.tag--urgent {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.tag--urgent::before {
+    content: "";
+    background: var(--color-urgent-text);
+    box-shadow: 0 0 0 0 rgb(240 165 174 / 60%);
+}
+
+@keyframes pulse-small {
+    0% {
+        box-shadow: 0 0 0 0 rgb(240 165 174 / 55%);
+    }
+    100% {
+        box-shadow: 0 0 0 8px rgb(240 165 174 / 0%);
+    }
+}
+
+.brand__mark {
+    position: relative;
+    box-shadow: 0 0 14px rgb(155 52 63 / 70%);
+}
+
+.brand__mark::before,
+.brand__mark::after,
+.pulse-icon::before,
+.pulse-icon::after,
+.radar__blip--urgent::before,
+.radar__blip--urgent::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid var(--color-urgent-text);
+    animation: pulse-ring 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+    animation-delay: var(--delay, 0s);
+    pointer-events: none;
+}
+
+.brand__mark::after,
+.pulse-icon::after,
+.radar__blip--urgent::after {
+    animation-delay: calc(var(--delay, 0s) + 1.2s);
+}
+
+@keyframes pulse-ring {
+    0% {
+        transform: scale(1);
+        opacity: 0.9;
+    }
+    100% {
+        transform: scale(3.2);
+        opacity: 0;
+    }
+}
+
+/* Map marker for open critical signals (map.js uses it). */
+.pulse-icon {
+    position: relative;
+    border-radius: 50%;
+    background: var(--color-urgent);
+    border: 2px solid var(--color-urgent-text);
+    box-shadow: 0 0 14px var(--color-urgent);
+}
+
+/* ---------- Home: bento grid ---------- */
+
+.page-home main {
+    max-width: var(--width-wide);
+}
+
+.bento {
+    display: grid;
+    gap: 0.9rem;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 0.5rem 0 1.25rem;
+}
+
+.bento > * {
+    grid-column: 1 / -1;
+}
+
+.bento__hero {
+    padding: clamp(1.25rem, 4vw, 2.25rem);
+    min-height: 22rem;
+}
+
+.bento__hero-text {
+    position: relative;
+    z-index: 1;
+}
+
+.bento__hero h1 {
+    font-size: clamp(2.1rem, 6vw, 3.4rem);
+    line-height: 1.05;
+    max-width: 14ch;
+}
+
+.bento__radar {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.bento__quick,
+.bento__graph {
+    padding: 1.25rem;
+}
+
+.bento__title {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--color-muted);
+    margin-bottom: 0.9rem;
+}
+
+.bento .stat {
+    grid-column: span 1;
+    border-radius: var(--radius);
+}
+
+.stat__number {
+    font-size: clamp(1.8rem, 6vw, 2.8rem);
+    text-shadow: 0 0 22px rgb(232 237 230 / 18%);
+}
+
+.stat--good .stat__number {
+    color: var(--color-good);
+    text-shadow: 0 0 22px var(--color-glow);
+}
+
+.stat--warn .stat__number {
+    color: var(--color-warn);
+}
+
+@media (min-width: 860px) {
+    .bento {
+        grid-template-columns: repeat(6, 1fr);
+    }
+
+    .bento__hero {
+        grid-column: 1 / 5;
+        grid-row: span 2;
+    }
+
+    .bento__radar {
+        grid-column: 5 / 7;
+        grid-row: span 2;
+    }
+
+    .bento .stat {
+        grid-column: span 2;
+    }
+
+    .bento__quick {
+        grid-column: 1 / 4;
+    }
+
+    .bento__graph {
+        grid-column: 4 / 7;
+    }
+
+    .hero__actions {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* ---------- Data flow: light travelling along lines between city points ---------- */
+
+.data-flow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.data-flow path {
+    fill: none;
+    stroke: var(--color-primary);
+    stroke-width: 1.2;
+    stroke-dasharray: 6 18 60 400;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 4px var(--color-primary));
+    animation: data-flow 7s linear infinite;
+}
+
+.data-flow path:nth-child(2) {
+    stroke: var(--color-inquiry);
+    animation-duration: 9s;
+    animation-delay: -3s;
+}
+
+.data-flow path:nth-child(3) {
+    animation-duration: 11s;
+    animation-delay: -6s;
+}
+
+.data-flow path:nth-child(4) {
+    stroke: var(--color-urgent-text);
+    opacity: 0.6;
+    animation-duration: 13s;
+    animation-delay: -2s;
+}
+
+.data-flow circle {
+    fill: var(--color-primary);
+    filter: drop-shadow(0 0 6px var(--color-primary));
+    animation: node-blink 3s ease-in-out infinite;
+}
+
+.data-flow circle:nth-of-type(2n) {
+    animation-delay: -1.5s;
+}
+
+@keyframes data-flow {
+    to {
+        stroke-dashoffset: -484;
+    }
+}
+
+@keyframes node-blink {
+    50% {
+        opacity: 0.25;
+    }
+}
+
+/* ---------- Rotating radar with glowing orbit points ---------- */
+
+.radar {
+    position: relative;
+    width: min(100%, 300px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle, rgb(216 247 147 / 10%) 0%, transparent 62%),
+        rgb(11 20 18 / 80%);
+    border: 1px solid var(--color-line-strong);
+    box-shadow: inset 0 0 40px rgb(216 247 147 / 8%), 0 0 40px rgb(216 247 147 / 8%);
+    overflow: hidden;
+}
+
+.radar__ring {
+    position: absolute;
+    inset: 16%;
+    border-radius: 50%;
+    border: 1px solid rgb(216 247 147 / 16%);
+}
+
+.radar__ring--2 {
+    inset: 32%;
+}
+
+.radar__ring--3 {
+    inset: 46%;
+    border-color: rgb(216 247 147 / 30%);
+}
+
+.radar__cross {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(transparent calc(50% - 0.5px), rgb(216 247 147 / 14%) 50%, transparent calc(50% + 0.5px)),
+        linear-gradient(90deg, transparent calc(50% - 0.5px), rgb(216 247 147 / 14%) 50%, transparent calc(50% + 0.5px));
+}
+
+.radar__sweep {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, rgb(216 247 147 / 0%) 0deg, rgb(216 247 147 / 0%) 290deg, rgb(216 247 147 / 45%) 358deg, var(--color-primary) 360deg);
+    animation: spin 4s linear infinite;
+}
+
+.radar__orbit {
+    position: absolute;
+    inset: 6%;
+    border-radius: 50%;
+    animation: spin 14s linear infinite;
+}
+
+.radar__orbit--2 {
+    inset: 24%;
+    animation-duration: 9s;
+    animation-direction: reverse;
+}
+
+.radar__orbit--3 {
+    inset: 39%;
+    animation-duration: 6s;
+}
+
+.radar__orbit i {
+    position: absolute;
+    top: -3px;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    box-shadow: 0 0 10px 2px var(--color-primary);
+}
+
+.radar__orbit--2 i {
+    background: var(--color-inquiry);
+    box-shadow: 0 0 10px 2px var(--color-inquiry);
+}
+
+.radar__blip {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    margin: -4.5px 0 0 -4.5px;
+    border-radius: 50%;
+    background: var(--color-inquiry);
+    box-shadow: 0 0 10px var(--color-inquiry);
+    z-index: 2;
+    animation: blip 4s ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+}
+
+.radar__blip--urgent {
+    background: var(--color-urgent-text);
+    box-shadow: 0 0 12px var(--color-urgent);
+    animation: none;
+}
+
+.radar__blip:hover {
+    transform: scale(1.8);
+}
+
+.radar__caption {
+    margin: 0;
+    color: var(--color-muted);
+    text-align: center;
+}
+
+.radar__caption strong {
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: 1.4rem;
+    color: var(--color-heading);
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes blip {
+    0%,
+    100% {
+        opacity: 0.35;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+/* ---------- Animated graph ---------- */
+
+.graph {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: end;
+    gap: 0.9rem;
+    height: 12rem;
+}
+
+.graph__bar {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.3rem;
+    text-align: center;
+    color: var(--color-muted);
+    font-size: 0.85rem;
+}
+
+.graph__bar strong {
+    order: -1;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: 1.3rem;
+    color: var(--color-heading);
+}
+
+.graph__fill {
+    width: 100%;
+    max-width: 3.5rem;
+    height: max(var(--value), 4%);
+    border-radius: 10px 10px 4px 4px;
+    background: linear-gradient(to top, rgb(216 247 147 / 15%), var(--color-primary));
+    box-shadow: 0 0 20px rgb(216 247 147 / 25%);
+    transform-origin: bottom;
+    transform: scaleY(0);
+    transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.graph__bar--waiting .graph__fill {
+    background: linear-gradient(to top, rgb(233 196 106 / 15%), var(--color-warn));
+    box-shadow: 0 0 20px rgb(233 196 106 / 25%);
+}
+
+.graph__bar--accepted .graph__fill {
+    background: linear-gradient(to top, rgb(142 201 216 / 15%), var(--color-inquiry));
+    box-shadow: 0 0 20px rgb(142 201 216 / 25%);
+    transition-delay: 0.15s;
+}
+
+.graph__bar--resolved .graph__fill {
+    transition-delay: 0.3s;
+}
+
+.is-visible .graph__fill,
+html:not(.js) .graph__fill {
+    transform: scaleY(1);
+}
+
+/* Staff page: bars that draw themselves. */
+.bars__row {
+    position: relative;
+    z-index: 0;
+}
+
+.bars__row::before {
+    content: "";
+    position: absolute;
+    inset: 15% auto 15% 0;
+    width: var(--share, 0%);
+    border-radius: 6px;
+    background: linear-gradient(90deg, rgb(216 247 147 / 18%), rgb(216 247 147 / 4%));
+    z-index: -1;
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s;
+}
+
+.is-visible .bars__row::before,
+html:not(.js) .bars__row::before {
+    transform: none;
+}
+
+/* ---------- Live alert ticker ---------- */
+
+.ticker {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 1.75rem;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: var(--color-glass);
+    backdrop-filter: var(--blur);
+    overflow: hidden;
+}
+
+.ticker__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex: none;
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.8rem;
+    color: var(--color-primary);
+}
+
+.ticker__track {
+    display: flex;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.ticker__list {
+    display: flex;
+    flex: none;
+    gap: 2.5rem;
+    margin: 0;
+    padding: 0 2.5rem 0 0;
+    list-style: none;
+    animation: ticker 40s linear infinite;
+}
+
+.ticker:hover .ticker__list {
+    animation-play-state: paused;
+}
+
+.ticker__item a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+    color: var(--color-text);
+    font-weight: 400;
+    text-decoration: none;
+}
+
+.ticker__dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--color-inquiry);
+    box-shadow: 0 0 8px var(--color-inquiry);
+}
+
+.ticker__item--urgent .ticker__dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    background: var(--color-urgent-text);
+    box-shadow: 0 0 8px var(--color-urgent);
+    animation: pulse-small 2s ease-out infinite;
+}
+
+@keyframes ticker {
+    to {
+        transform: translateX(-100%);
+    }
+}
+
+/* ---------- Maps: dark city + scanning light ---------- */
+
+.map {
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-surface);
+}
+
+.map .leaflet-tile-pane {
+    filter: invert(100%) hue-rotate(180deg) brightness(88%) contrast(92%) saturate(35%) sepia(18%) hue-rotate(40deg);
+}
+
+.map::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 30%;
+    background: linear-gradient(to bottom, transparent, rgb(216 247 147 / 8%) 85%, rgb(216 247 147 / 55%) 100%);
+    border-bottom: 1px solid var(--color-primary);
+    box-shadow: 0 6px 18px rgb(216 247 147 / 35%);
+    z-index: 450;
+    pointer-events: none;
+    transform: translateY(-110%);
+    animation: map-scan 7s ease-in-out infinite;
+}
+
+@keyframes map-scan {
+    0% {
+        transform: translateY(-110%);
+    }
+    55%,
+    100% {
+        transform: translateY(380%);
+    }
+}
+
+.leaflet-container {
+    background: var(--color-bg);
+    font-family: var(--font-body);
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-line-strong);
+    box-shadow: 0 0 24px rgb(0 0 0 / 50%);
+}
+
+.leaflet-popup-content strong {
+    color: var(--color-heading);
+}
+
+.leaflet-bar a,
+.leaflet-bar a:hover {
+    background: var(--color-surface);
+    color: var(--color-primary);
+    border-color: var(--color-line);
+}
+
+.leaflet-control-attribution {
+    background: rgb(11 20 18 / 75%) !important;
+    color: var(--color-muted);
+}
+
+.leaflet-control-attribution a {
+    color: var(--color-muted);
+}
+
+/* ---------- Scroll reveal (main.js adds .reveal and .is-visible) ---------- */
+
+.js .reveal {
+    opacity: 0;
+    translate: 0 28px;
+    transition: opacity 0.8s ease, translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-delay: var(--reveal-delay, 0s);
+}
+
+.js .reveal.is-visible {
+    opacity: 1;
+    translate: 0 0;
+}
+
+/* ---------- Routing bot on the report form ---------- */
+
+.bot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 0.8rem;
+    margin: -0.25rem 0 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-small);
+    background: var(--color-good-soft);
+}
+
+.bot[hidden] {
+    display: none;
+}
+
+.bot__mark {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--color-primary);
+    box-shadow: 0 0 10px var(--color-primary);
+    animation: pulse-lime 2s ease-out infinite;
+    flex: none;
+}
+
+.bot__text {
+    margin: 0;
+    flex: 1;
+    min-width: 12rem;
+}
+
+.bot__name {
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.8rem;
+    color: var(--color-primary);
+}
+
+/* ---------- My profile ---------- */
+
+.avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line-strong);
+    color: var(--color-primary);
+    font-family: var(--font-heading);
+}
+
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar--small {
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.95rem;
+}
+
+.avatar--big {
+    width: 6rem;
+    height: 6rem;
+    font-size: 2.6rem;
+    box-shadow: 0 0 24px var(--color-glow);
+}
+
+.nav__profile {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--color-text);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.nav__profile:hover .avatar {
+    box-shadow: 0 0 14px var(--color-glow);
+}
+
+.profile__head {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.profile__head h1 {
+    margin: 0;
+}
+
+.profile__photo {
+    display: grid;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-small);
+    background: rgb(11 20 18 / 55%);
+}
+
+.profile__photo button {
+    justify-self: start;
+}
+
+.profile__data {
+    margin: 0;
+    display: grid;
+    gap: 0;
+}
+
+.profile__data div {
+    display: grid;
+    grid-template-columns: minmax(8rem, 40%) 1fr;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--color-line);
+}
+
+.profile__data dt {
+    color: var(--color-muted);
+}
+
+.profile__data dd {
+    margin: 0;
+    color: var(--color-heading);
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+    .nav__profile-text {
+        display: none;
+    }
+}
+
+/* ---------- Small fixes for the dark theme ---------- */
+
+.report-card,
+.staff-item {
+    border-left: 3px solid var(--color-inquiry);
+}
+
+.report-card--urgent,
+.staff-item--urgent {
+    border-left-color: var(--color-urgent-text);
+}
+
+.brand__mark::before,
+.brand__mark::after {
+    animation-name: pulse-ring-small;
+}
+
+@keyframes pulse-ring-small {
+    0% {
+        transform: scale(1);
+        opacity: 0.8;
+    }
+    100% {
+        transform: scale(1.9);
+        opacity: 0;
+    }
+}
+
+.tabs__item {
+    border: 1px solid var(--color-line);
+    background: rgb(20 32 26 / 60%);
+}
+
+.tabs__item.is-active {
+    box-shadow: 0 0 18px var(--color-glow);
+}
+
+.timeline__step.is-done::before {
+    box-shadow: 0 0 12px var(--color-glow);
+}
+
+.staff-form,
+.staff-item__form {
+    background: rgb(11 20 18 / 55%);
+    border: 1px solid var(--color-line);
+}
+
+.flash {
+    border-left: 3px solid var(--color-primary);
+}
+
+.big-action {
+    box-shadow: 0 10px 30px rgb(0 0 0 / 35%);
+}
+
+.big-action--urgent {
+    background: linear-gradient(135deg, #9b343f, #6e222b);
+    border: 1px solid rgb(240 165 174 / 35%);
+}
+
+.big-action--urgent:hover {
+    box-shadow: 0 0 34px rgb(155 52 63 / 55%);
+    transform: translateY(-3px);
+}
+
+.big-action--inquiry:hover {
+    box-shadow: 0 0 34px var(--color-glow);
+    transform: translateY(-3px);
+}
+
+.big-action span {
+    opacity: 0.85;
+}
+
+.call-box {
+    border: 1px solid rgb(155 52 63 / 55%);
+}
+
 @media (prefers-reduced-motion: reduce) {
-    * {
+    *,
+    *::before,
+    *::after {
         transition: none !important;
         animation: none !important;
+    }
+
+    .js .reveal {
+        opacity: 1;
+        translate: none;
+    }
+
+    .graph__fill,
+    .bars__row::before {
+        transform: none;
+    }
+
+    .shimmer::after,
+    .map::after {
+        display: none;
     }
 }
 

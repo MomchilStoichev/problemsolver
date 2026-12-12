@@ -21,7 +21,7 @@
                 <h2>Отворени по вид</h2>
                 <ul class="bars">
                     {% for key, n in by_category %}
-                        <li><span>{{ CATEGORIES[key]['label'] }}</span><strong>{{ n }}</strong></li>
+                        <li class="bars__row" style="--share: {{ (n / (by_category|map(attribute=1)|max) * 100)|round(1) }}%"><span>{{ CATEGORIES[key]['label'] }}</span><strong>{{ n }}</strong></li>
                     {% else %}
                         <li><span>Няма отворени сигнали</span></li>
                     {% endfor %}
@@ -31,7 +31,7 @@
                 <h2>Отворени по квартал</h2>
                 <ul class="bars">
                     {% for name, n in by_neighborhood %}
-                        <li><span>{{ name or 'Без квартал' }}</span><strong>{{ n }}</strong></li>
+                        <li class="bars__row" style="--share: {{ (n / (by_neighborhood|map(attribute=1)|max) * 100)|round(1) }}%"><span>{{ name or 'Без квартал' }}</span><strong>{{ n }}</strong></li>
                     {% else %}
                         <li><span>Няма отворени сигнали</span></li>
                     {% endfor %}

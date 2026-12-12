@@ -24,9 +24,16 @@ function makeMap(element, zoom) {
 
 function dot(latlng, kind, status) {
   const color = colorFor(kind, status);
+  // Open critical signals pulse with red rings (CSS .pulse-icon).
+  if (kind === "urgent" && status !== "resolved") {
+    return L.marker(latlng, {
+      icon: L.divIcon({ className: "pulse-icon", iconSize: [18, 18] }),
+      keyboard: true,
+    });
+  }
   return L.circleMarker(latlng, {
     radius: 9,
-    color: cssVar("--color-surface"),
+    color: cssVar("--color-bg"),
     weight: 2,
     fillColor: color,
     fillOpacity: 0.95,

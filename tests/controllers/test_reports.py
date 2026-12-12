@@ -71,7 +71,10 @@ def test_create_report_needs_description(app, client, resident):
 
 
 def test_create_report_unknown_category(app, client, resident):
-    client.post("/reports/new", data=form(category="aliens"))
+    # The bot cannot tell what "нещо странно" is either, so nothing is saved.
+    client.post(
+        "/reports/new", data=form(category="aliens", description="Нещо странно")
+    )
     with app.app_context():
         assert reports.get_all() == []
 
@@ -233,3 +236,25 @@ def test_fallen_branch_is_an_urgent_report_for_the_municipality(app, client, res
         report = reports.get_by_id(1)
     assert report["kind"] == "urgent"
     assert report["service"] == "obshtina"
+
+
+def test_routing_bot_json(client):
+    data = client.get("/reports/route.json?text=спукана тръба, няма вода").get_json()
+    assert data["category"] == "water"
+    assert data["service_name"] == "ВиК Добрич"
+    assert client.get("/reports/route.json?text=здравей").get_json() is None
+
+
+def test_bot_picks_the_type_when_none_is_chosen(app, client, resident):
+    client.post(
+        "/reports/new",
+        data={"description": "Няма ток от сутринта", "address": "бл. 5"},
+    )
+    with app.app_context():
+        saved = reports.get_all()[0]
+    assert saved["category"] == "power"
+    assert saved["service"] == "erp"
+
+
+def test_form_has_the_bot(client, resident):
+    assert "data-bot-input" in client.get("/reports/new").get_data(as_text=True)

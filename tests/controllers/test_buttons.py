@@ -6,13 +6,13 @@ from flask_template.models import reports
 
 def test_guest_sees_report_button_in_header(client):
     text = client.get("/reports/map").get_data(as_text=True)
-    assert 'class="nav__report"' in text
+    assert 'class="nav__report shimmer"' in text
     assert 'href="/reports/new"' in text
 
 
 def test_staff_do_not_see_report_button(app, client):
     make_staff(app, client, "vik")
-    assert 'class="nav__report"' not in client.get("/").get_data(as_text=True)
+    assert 'class="nav__report shimmer"' not in client.get("/").get_data(as_text=True)
 
 
 def test_urgent_form_has_call_button_for_chosen_service(client, resident):

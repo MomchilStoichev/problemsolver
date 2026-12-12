@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from flask import Blueprint, render_template
+from flask import Blueprint, current_app, render_template, send_from_directory
 
 from ..models import catalog, reports
 
@@ -67,7 +67,25 @@ def index():
         "home/index.html",
         counts=reports.count_by_status(),
         latest=reports.get_all(limit=4),
+        ticker=reports.get_all(limit=10),
+        radar=[p for p in reports.map_points() if p["status"] != "resolved"][:24],
+        center=catalog.CITY_CENTER,
         top=reports.get_all({"status": "waiting"}, order="votes", limit=3),
         urgent=catalog.categories_for("urgent"),
         inquiry=catalog.categories_for("inquiry"),
     )
+
+
+@bp.route("/sw.js")
+def service_worker():
+    """The phone-app helper. It must come from the site root to cover every page."""
+    response = send_from_directory(current_app.static_folder, "js/sw.js")
+    response.headers["Service-Worker-Allowed"] = "/"
+    response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
+@bp.route("/offline")
+def offline():
+    """Shown by the phone app when there is no internet."""
+    return render_template("home/offline.html")
